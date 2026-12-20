@@ -59,6 +59,8 @@ jobs:
       - name: Setup Pages
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload static artifact
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
