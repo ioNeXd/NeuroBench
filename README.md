@@ -119,10 +119,10 @@ npm run preview
 ### Static Deployment (GitHub Actions + GitHub Pages)
 
 The repository includes `.github/workflows/ci-deploy.yml`, which automatically runs:
-1. `npm ci`
+1. Dependency install (`npm ci` when `package-lock.json` is present, or `npm install` fallback)
 2. `npm run lint`
 3. `npm test`
-4. `npm run build` (with `VITE_BASE_PATH` configured for subpath deployments)
+4. `npm run build` (with `BASE_PATH=./` configured for GitHub Pages subpath deployments)
 5. Deployment of `dist/` to **GitHub Pages** on pushes to `main`.
 
 ---
