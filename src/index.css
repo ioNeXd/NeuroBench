@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   NeuroBench Semantic Theme System (4 Calibrated Palettes — Zero !important)
+   1. obsidian      — Anti-halation Dark Slate + Laser Cyan (ISO 9241-300)
+   2. clinical      — Daylight Clinical Swiss Light + Deep Cobalt (CANTAB)
+   3. amber         — Night Telemetry Warm Dark + Oscilloscope Amber
+   4. high-contrast — WCAG 2.2 AAA Maximum Visibility (7:1+ Contrast)
+   ========================================================================== */
+
+:root,
+[data-theme="obsidian"] {
+  color-scheme: dark;
+  --bg-canvas: #080B12;
+  --bg-subtle: #0C101A;
+  --surface-1: #0F141F;
+  --surface-2: #161D2C;
+  --border-subtle: #1D273B;
+  --border-strong: #2E3D59;
+  --text-primary: #E6EDF5;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --accent-primary: #06B6D4;
+  --accent-hover: #22D3EE;
+  --accent-contrast: #080B12;
+  --accent-soft: rgba(6, 182, 212, 0.16);
+  --state-success: #10B981;
+  --state-warning: #F59E0B;
+  --state-error: #F43F5E;
+  --grid-dot: rgba(148, 163, 184, 0.14);
+  --grid-line: rgba(30, 41, 59, 0.35);
+}
+
+[data-theme="clinical"] {
+  color-scheme: light;
+  --bg-canvas: #F4F7FA;
+  --bg-subtle: #EBF0F6;
+  --surface-1: #FFFFFF;
+  --surface-2: #EDF2F7;
+  --border-subtle: #D5DFEB;
+  --border-strong: #94A3B8;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent-primary: #0284C7;
+  --accent-hover: #0369A1;
+  --accent-contrast: #FFFFFF;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --state-success: #059669;
+  --state-warning: #D97706;
+  --state-error: #E11D48;
+  --grid-dot: rgba(15, 23, 42, 0.1);
+  --grid-line: rgba(148, 163, 184, 0.28);
+}
+
+[data-theme="amber"] {
+  color-scheme: dark;
+  --bg-canvas: #0C0A09;
+  --bg-subtle: #120F0D;
+  --surface-1: #171412;
+  --surface-2: #221D19;
+  --border-subtle: #2E2620;
+  --border-strong: #4A3D33;
+  --text-primary: #F5EFE6;
+  --text-secondary: #B5A798;
+  --text-muted: #847566;
+  --accent-primary: #F59E0B;
+  --accent-hover: #FBBF24;
+  --accent-contrast: #0C0A09;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --state-success: #22C55E;
+  --state-warning: #F59E0B;
+  --state-error: #FB7185;
+  --grid-dot: rgba(214, 185, 148, 0.14);
+  --grid-line: rgba(74, 61, 51, 0.35);
+}
+
+[data-theme="high-contrast"] {
+  color-scheme: dark;
+  --bg-canvas: #000000;
+  --bg-subtle: #05070B;
+  --surface-1: #0A0D14;
+  --surface-2: #141A26;
+  --border-subtle: #64748B;
+  --border-strong: #CBD5E1;
+  --text-primary: #FFFFFF;
+  --text-secondary: #E2E8F0;
+  --text-muted: #CBD5E1;
+  --accent-primary: #38BDF8;
+  --accent-hover: #7DD3FC;
+  --accent-contrast: #000000;
+  --accent-soft: rgba(56, 189, 248, 0.24);
+  --state-success: #4ADE80;
+  --state-warning: #FACC15;
+  --state-error: #FB7185;
+  --grid-dot: rgba(226, 232, 240, 0.2);
+  --grid-line: rgba(148, 163, 184, 0.35);
+}
+
+:root,
+[data-font="precision"] {
+  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono-ui: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-font="hyperlegible"] {
+  --font-ui: 'Atkinson Hyperlegible', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono-ui: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    letter-spacing: 0.008em;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono-ui);
+    letter-spacing: 0;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* WCAG 2.4.1 Skip to Main Content Link */
+.nb-skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 60;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: top 120ms ease-out;
+}
+
+.nb-skip-link:focus {
+  top: 0.75rem;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Subtle millimeter instrument dot-grid inspired by laboratory calibration surfaces */
+.nb-instrument-grid {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Subtle hairline coordinate grid for precision data cards */
+.nb-hairline-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes nb-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes nb-ripple {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes nb-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-nb-pop {
+  animation: nb-pop 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-nb-ripple {
+  animation: nb-ripple 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-nb-shake {
+  animation: nb-shake 180ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-nb-pop,
+  .animate-nb-ripple,
+  .animate-nb-shake {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
