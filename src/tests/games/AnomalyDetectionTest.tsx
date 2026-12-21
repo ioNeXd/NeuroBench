@@ -16,6 +16,7 @@ export default function AnomalyDetectionTest({ onComplete, onLiveStat }: GameAre
   const levelRef = useRef(1);
   const mistakesRef = useRef(0);
   const finishedRef = useRef(false);
+  const wrongTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const startMs = performance.now();
@@ -25,6 +26,7 @@ export default function AnomalyDetectionTest({ onComplete, onLiveStat }: GameAre
       if (rem <= 0 && !finishedRef.current) {
         finishedRef.current = true;
         window.clearInterval(tick);
+        if (wrongTimerRef.current) window.clearTimeout(wrongTimerRef.current);
         const solved = Math.max(0, levelRef.current - 1);
         const acc = Math.round((solved / Math.max(1, solved + mistakesRef.current)) * 100);
         onComplete({
@@ -39,6 +41,7 @@ export default function AnomalyDetectionTest({ onComplete, onLiveStat }: GameAre
     return () => {
       finishedRef.current = true;
       window.clearInterval(tick);
+      if (wrongTimerRef.current) window.clearTimeout(wrongTimerRef.current);
     };
   }, [onComplete]);
 
@@ -59,7 +62,11 @@ export default function AnomalyDetectionTest({ onComplete, onLiveStat }: GameAre
       mistakesRef.current += 1;
       sensory.error();
       setWrongIdx(idx);
-      window.setTimeout(() => setWrongIdx((cur) => (cur === idx ? null : cur)), 200);
+      if (wrongTimerRef.current) window.clearTimeout(wrongTimerRef.current);
+      wrongTimerRef.current = window.setTimeout(
+        () => setWrongIdx((cur) => (cur === idx ? null : cur)),
+        200,
+      );
     }
   };
 
@@ -69,7 +76,7 @@ export default function AnomalyDetectionTest({ onComplete, onLiveStat }: GameAre
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-5 gap-4 select-none">
-      <div className="text-sm text-[#94A3B8]">{dict.gameplay.findOddTile}</div>
+      <div className="text-sm text-[var(--text-secondary)]">{dict.gameplay.findOddTile}</div>
 
       <div
         className="grid gap-2 w-full max-w-[370px] aspect-square"
@@ -90,8 +97,8 @@ export default function AnomalyDetectionTest({ onComplete, onLiveStat }: GameAre
                 e.preventDefault();
                 handlePick(idx);
               }}
-              className={`rounded-xl bg-[#111622] border flex items-center justify-center active:scale-95 transition-transform ${
-                isWrong ? 'border-[#F43F5E] animate-nb-shake' : 'border-[#1E293B] hover:border-[#334155]'
+              className={`rounded-xl bg-[var(--surface-1)] border flex items-center justify-center active:scale-95 transition-transform ${
+                isWrong ? 'border-[var(--state-error)] animate-nb-shake' : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
               }`}
             >
               {puzzle.mode === 'shade' && (
@@ -102,18 +109,15 @@ export default function AnomalyDetectionTest({ onComplete, onLiveStat }: GameAre
               )}
 
               {puzzle.mode === 'rotation' && (
-                <svg viewBox="0 0 40 40" className="w-[66%] h-[66%]">
+                <svg viewBox="0 0 40 40" className="w-[66%] h-[66%]" aria-hidden="true">
                   <g transform={`rotate(${rotation} 20 20)`}>
-                    <path
-                      d="M12 8 H28 V14 H18 V32 H12 Z"
-                      fill={tileColor}
-                    />
+                    <path d="M12 8 H28 V14 H18 V32 H12 Z" fill={tileColor} />
                   </g>
                 </svg>
               )}
 
               {puzzle.mode === 'shape' && (
-                <svg viewBox="0 0 40 40" className="w-[66%] h-[66%]">
+                <svg viewBox="0 0 40 40" className="w-[66%] h-[66%]" aria-hidden="true">
                   {isOdd ? (
                     <polygon points="20,6 34,20 20,34 6,20" fill={tileColor} />
                   ) : (

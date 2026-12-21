@@ -49,6 +49,13 @@ describe('i18n Parity & Community Translation Validation', () => {
         ).toEqual(baseVars);
       }
 
+      // Also check reverse (no stray keys absent in enUS)
+      for (const key of Object.keys(targetKeys)) {
+        expect(baseKeys, `Extra untranslated key "${key}" in locale ${loc.code}`).toHaveProperty(
+          key,
+        );
+      }
+
       // Linguistic game banks requirements (documented in CONTRIBUTING_I18N.md)
       expect(loc.dictionary.verbalWords.length).toBeGreaterThanOrEqual(60);
       expect(new Set(loc.dictionary.verbalWords).size).toBe(loc.dictionary.verbalWords.length);
@@ -63,16 +70,16 @@ describe('i18n Parity & Community Translation Validation', () => {
 });
 
 describe('Modular Plugin Test Registry Integrity', () => {
-  it('registers all 24 unique tests balanced cleanly (4 per pillar) across all 6 cognitive pillars', () => {
-    expect(TEST_REGISTRY).toHaveLength(24);
+  it('registers all 30 unique tests balanced cleanly (5 per pillar) across all 6 cognitive pillars', () => {
+    expect(TEST_REGISTRY).toHaveLength(30);
     const ids = TEST_REGISTRY.map((t) => t.id);
-    expect(new Set(ids).size).toBe(24);
+    expect(new Set(ids).size).toBe(30);
     expect([...ids].sort()).toEqual([...ALL_TEST_IDS].sort());
 
     const representedPillars = new Set(TEST_REGISTRY.map((t) => t.pillar));
     expect(representedPillars.size).toBe(PILLAR_ORDER.length);
     for (const pillar of PILLAR_ORDER) {
-      expect(TEST_REGISTRY.filter((t) => t.pillar === pillar)).toHaveLength(4);
+      expect(TEST_REGISTRY.filter((t) => t.pillar === pillar)).toHaveLength(5);
     }
     for (const mod of TEST_REGISTRY) {
       expect(mod.citation.trim().length).toBeGreaterThan(0);
@@ -86,13 +93,19 @@ describe('Modular Plugin Test Registry Integrity', () => {
     expect(pillars.size).toBe(6);
   });
 
-  it('ensures every registered test has localized copy in all supported locales', () => {
+  it('ensures every registered test has localized copy and a valid unitKey in all supported locales', () => {
     for (const loc of SUPPORTED_LOCALES) {
+      const validUnits = new Set(Object.keys(loc.dictionary.units));
       for (const mod of TEST_REGISTRY) {
         const copy = loc.dictionary.tests[mod.id];
         expect(copy, `Missing test copy for ${mod.id} in ${loc.code}`).toBeDefined();
         expect(copy.name.length).toBeGreaterThan(0);
+        expect(copy.shortDesc.length).toBeGreaterThan(0);
         expect(copy.instructions.length).toBeGreaterThan(0);
+        expect(copy.controls.length).toBeGreaterThan(0);
+        expect(validUnits.has(mod.unitKey), `Invalid unitKey "${mod.unitKey}" on ${mod.id}`).toBe(
+          true,
+        );
       }
     }
   });

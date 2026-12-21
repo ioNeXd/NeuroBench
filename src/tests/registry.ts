@@ -14,14 +14,14 @@ function defineTest(
 }
 
 /**
- * Single Modular Plugin Registry for all 24 Cognitive Benchmarks (6 pillars × 4 tests).
+ * Single Modular Plugin Registry for all 30 Cognitive Benchmarks (6 pillars × 5 tests).
  * To add a new benchmark test in the future:
  * 1. Create the component under `src/tests/games/` implementing `GameArenaProps`
  * 2. Add its scoring curve to `src/core/scoring.ts` and copy to i18n dictionaries
  * 3. Register one `defineTest(...)` entry here — Hub, Radar, Circuit, Evolution & PNG Card auto-sync.
  */
 export const TEST_REGISTRY: BenchmarkTestModule[] = [
-  // 1. Reflex & Inhibition (4)
+  // 1. Reflex & Inhibition (5)
   defineTest({
     id: 'visual-reaction',
     pillar: 'reflex',
@@ -66,8 +66,19 @@ export const TEST_REGISTRY: BenchmarkTestModule[] = [
     citation: 'Eriksen & Eriksen, 1974',
     loader: () => import('./games/EriksenFlankerTest'),
   }),
+  defineTest({
+    id: 'pvt-vigilance',
+    pillar: 'reflex',
+    higherIsBetter: false,
+    unitKey: 'ms',
+    durationSeconds: 30,
+    inStandardCircuit: false,
+    inputSupport: 'universal',
+    citation: 'Dinges & Powell, 1985 (PVT)',
+    loader: () => import('./games/PvtVigilanceTest'),
+  }),
 
-  // 2. Motor Coordination (4)
+  // 2. Motor Coordination (5)
   defineTest({
     id: 'aim-trainer',
     pillar: 'motor',
@@ -112,8 +123,19 @@ export const TEST_REGISTRY: BenchmarkTestModule[] = [
     citation: 'Fitts, 1954',
     loader: () => import('./games/FittsShuttleTest'),
   }),
+  defineTest({
+    id: 'choice-reaction',
+    pillar: 'motor',
+    higherIsBetter: false,
+    unitKey: 'ms',
+    durationSeconds: 25,
+    inStandardCircuit: false,
+    inputSupport: 'universal',
+    citation: 'Hick, 1952 · Hyman, 1953',
+    loader: () => import('./games/ChoiceReactionTest'),
+  }),
 
-  // 3. Memory (4)
+  // 3. Memory (5)
   defineTest({
     id: 'visual-memory',
     pillar: 'memory',
@@ -158,8 +180,19 @@ export const TEST_REGISTRY: BenchmarkTestModule[] = [
     citation: 'Recognition Memory',
     loader: () => import('./games/VerbalMemoryTest'),
   }),
+  defineTest({
+    id: 'change-detection',
+    pillar: 'memory',
+    higherIsBetter: true,
+    unitKey: 'cowanK',
+    durationSeconds: 35,
+    inStandardCircuit: false,
+    inputSupport: 'universal',
+    citation: 'Luck & Vogel, 1997 · Cowan, 2001',
+    loader: () => import('./games/ChangeDetectionTest'),
+  }),
 
-  // 4. Visual Perception (4)
+  // 4. Visual Perception (5)
   defineTest({
     id: 'schulte-table',
     pillar: 'perception',
@@ -204,8 +237,19 @@ export const TEST_REGISTRY: BenchmarkTestModule[] = [
     citation: 'Reitan, 1958 (TMT-B)',
     loader: () => import('./games/TrailMakingBTest'),
   }),
+  defineTest({
+    id: 'simon-task',
+    pillar: 'perception',
+    higherIsBetter: true,
+    unitKey: 'points',
+    durationSeconds: 30,
+    inStandardCircuit: false,
+    inputSupport: 'universal',
+    citation: 'Simon & Rudell, 1967',
+    loader: () => import('./games/SimonTaskTest'),
+  }),
 
-  // 5. Logic & Working Memory (4)
+  // 5. Logic & Working Memory (5)
   defineTest({
     id: 'stroop',
     pillar: 'logic',
@@ -250,8 +294,19 @@ export const TEST_REGISTRY: BenchmarkTestModule[] = [
     citation: 'Berg, 1948 (WCST)',
     loader: () => import('./games/WisconsinSortTest'),
   }),
+  defineTest({
+    id: 'matrix-reasoning',
+    pillar: 'logic',
+    higherIsBetter: true,
+    unitKey: 'points',
+    durationSeconds: 50,
+    inStandardCircuit: false,
+    inputSupport: 'universal',
+    citation: 'Raven, 1938 (RPM)',
+    loader: () => import('./games/MatrixReasoningTest'),
+  }),
 
-  // 6. Writing & Processing (4)
+  // 6. Writing & Processing (5)
   defineTest({
     id: 'chimp-test',
     pillar: 'processing',
@@ -295,6 +350,17 @@ export const TEST_REGISTRY: BenchmarkTestModule[] = [
     inputSupport: 'universal',
     citation: 'Shallice, 1982 (ToL)',
     loader: () => import('./games/TowerOfLondonTest'),
+  }),
+  defineTest({
+    id: 'backward-span',
+    pillar: 'processing',
+    higherIsBetter: true,
+    unitKey: 'digits',
+    durationSeconds: 45,
+    inStandardCircuit: false,
+    inputSupport: 'universal',
+    citation: 'Wechsler WAIS-IV (Backward)',
+    loader: () => import('./games/BackwardSpanTest'),
   }),
 ];
 

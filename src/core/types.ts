@@ -13,26 +13,32 @@ export type TestId =
   | 'auditory-reaction'
   | 'go-no-go'
   | 'eriksen-flanker'
+  | 'pvt-vigilance'
   | 'aim-trainer'
   | 'tracking'
   | 'internal-rhythm'
   | 'fitts-shuttle'
+  | 'choice-reaction'
   | 'visual-memory'
   | 'sequence-memory'
   | 'number-memory'
   | 'verbal-memory'
+  | 'change-detection'
   | 'schulte-table'
   | 'anomaly-detection'
   | 'mental-rotation'
   | 'trail-making-b'
+  | 'simon-task'
   | 'stroop'
   | 'math-patterns'
   | 'n-back'
   | 'wisconsin-sort'
+  | 'matrix-reasoning'
   | 'chimp-test'
   | 'typing-speed'
   | 'digit-symbol'
-  | 'tower-of-london';
+  | 'tower-of-london'
+  | 'backward-span';
 
 export type DeviceProfile = 'mobile' | 'tablet' | 'desktop';
 export type InputProfile = 'touch' | 'pointer';

@@ -6,11 +6,11 @@
 
 <p align="center">
   <strong>Precision Cognitive Benchmark Laboratory</strong><br />
-  24 peer-reviewed cognitive, motor, memory, perception, logic, and processing benchmarks — 100% static, bilingual (<code>pt-BR</code> / <code>en-US</code>), WCAG 2.2 accessible, and ready for GitHub Pages.
+  30 peer-reviewed cognitive, motor, memory, perception, logic, and processing benchmarks — 100% static, bilingual (<code>pt-BR</code> / <code>en-US</code>), WCAG 2.2 accessible, and ready for GitHub Pages.
 </p>
 
 <p align="center">
-  <a href="#cognitive-battery-24-tests--6-pillars">24 Benchmarks</a> •
+  <a href="#cognitive-battery-30-tests--6-pillars">30 Benchmarks</a> •
   <a href="#themes-typography--accessibility">4 Themes &amp; Accessibility</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="./ARCHITECTURE.md">Architecture</a> •
@@ -23,12 +23,12 @@
 
 ## Overview
 
-**NeuroBench** is a high-precision, zero-backend cognitive laboratory designed to benchmark human mental performance across **6 balanced cognitive pillars (4 tests each = 24 modules)**. It pairs calibrated psychophysical tasks inspired by clinical and experimental neuropsychology (Donders, Stroop, Corsi, Fitts, Reitan, Berg, Wechsler, Shallice, Eriksen, Shepard & Metzler) with a Swiss-inspired laboratory interface, procedural Web Audio feedback, and client-side longitudinal telemetry.
+**NeuroBench** is a high-precision, zero-backend cognitive laboratory designed to benchmark human mental performance across **6 balanced cognitive pillars (5 tests each = 30 modules)**. It pairs calibrated psychophysical tasks inspired by clinical and experimental neuropsychology (Donders, Dinges & Powell, Hick & Hyman, Stroop, Corsi, Fitts, Luck & Vogel, Cowan, Simon, Raven, Reitan, Berg, Wechsler, Shallice, Eriksen, Shepard & Metzler) with peer-reviewed psychometric scoring (Median/MAD, IIV, Signal Detection Theory $d'$, Inverse Efficiency Score, Cowan's $K$), a Swiss-inspired laboratory interface, procedural Web Audio feedback, and client-side longitudinal telemetry.
 
 ### Key Highlights
 
-- **24 Modular Cognitive Tests**: Lazily loaded (`React.lazy`) from a single plugin registry (`src/tests/registry.ts`). Adding a new test requires zero changes to the Hub, Radar, Evolution, Circuit, or PNG Share Card views.
-- **Individual Play + Circuit Modes**: Play any test freely or run the **6-Pillar Standard Circuit** (~3 min) or **24-Test Full Battery** (~12 min).
+- **30 Modular Cognitive Tests**: Lazily loaded (`React.lazy`) from a single plugin registry (`src/tests/registry.ts`). Adding a new test requires zero changes to the Hub, Radar, Evolution, Circuit, or PNG Share Card views.
+- **Individual Play + Circuit Modes**: Play any test freely or run the **6-Pillar Standard Circuit** (~4 min) or **30-Test Full Battery** (~22 min).
 - **Central Analytics Hub**: Normalizes every metric onto a calibrated `0–100` scale, computes a global **NeuroBench Index**, renders a 6-axis **Hexagonal Cognitive Radar**, and tracks longitudinal progress across **Daily, Weekly, Monthly, and Annual** windows.
 - **100% Static Hybrid Persistence**: Account profile, theme, font mode, language, and rolling performance snapshots are saved via **Cookie + `localStorage`** hybrid storage (with CHIPS `SameSite=None; Secure; Partitioned` support for HTTPS embeds) plus portable JSON export/import and a **1200×630 PNG Share Card**.
 - **Adaptive Device Layouts**: Purpose-built spatial ergonomics for **Mobile (`< 768px`)**, **Tablet / Laptop (`768px–1279px`)**, and **Desktop PC (`>= 1280px`)**.
@@ -38,34 +38,40 @@
 
 ---
 
-## Cognitive Battery (24 Tests · 6 Pillars)
+## Cognitive Battery (30 Tests · 6 Pillars)
 
 | Pillar | Benchmark | Metric | Circuit | Scientific Basis |
 | :--- | :--- | :--- | :---: | :--- |
-| **1. Reflex & Inhibition** | Visual Reaction | `ms` (lower is better) | Standard | Donders (1868) |
-| | Auditory Reaction | `ms` (lower is better) | Full | Welford (1980) |
-| | Go / No-Go | `pts` | Full | Donders C-Task |
-| | Eriksen Flanker | `pts` | Full | Eriksen & Eriksen (1974) |
+| **1. Reflex & Inhibition** | Visual Reaction | `ms` (median, lower is better) | Standard | Donders (1868) |
+| | Auditory Reaction | `ms` (median, lower is better) | Full | Welford (1980) |
+| | Go / No-Go | `pts` + SDT `d'` | Full | Donders C-Task |
+| | Eriksen Flanker | `pts` + median conflict cost | Full | Eriksen & Eriksen (1974) |
+| | Psychomotor Vigilance (PVT) | `ms` + lapses `>500ms` | Full | Dinges & Powell (1985) |
 | **2. Motor Coordination** | Aim Trainer | `ms/target` | Standard | ISO 9241-411 |
 | | Precision Tracking | `% on target` | Full | Pursuit Rotor |
 | | Internal Rhythm | `ms error` | Full | Wing & Kristofferson (1973) |
 | | Fitts's Shuttle | `bits/s` | Full | Fitts (1954) |
+| | 4-Choice Reaction | `ms` + IES | Full | Hick (1952) · Hyman (1953) |
 | **3. Memory** | Visual Memory | `level` | Standard | CANTAB PAL / Pattern |
 | | Sequence Memory | `steps` | Full | Corsi (1972) |
 | | Number Memory | `digits` | Full | Miller (1956) · WAIS Span |
-| | Verbal Memory | `words` | Full | Recognition Memory |
+| | Verbal Memory | `words` + SDT `d'` | Full | Recognition Memory |
+| | Change Detection | `Cowan's K` + SDT `d'` | Full | Luck & Vogel (1997) · Cowan (2001) |
 | **4. Visual Perception** | Schulte Table | `s` (lower is better) | Standard | Schulte Perceptual Grid |
 | | Anomaly Detection | `level` | Full | Treisman Pop-Out Search |
 | | Mental Rotation | `pts` | Full | Shepard & Metzler (1971) |
 | | Trail Making B | `s` (lower is better) | Full | Reitan (1958) TMT-B |
-| **5. Logic & Working Memory** | Stroop Effect | `pts` | Standard | Stroop (1935) |
+| | Simon Spatial Conflict | `pts` + Simon cost + IES | Full | Simon & Rudell (1967) |
+| **5. Logic & Working Memory** | Stroop Effect | `pts` + IES | Standard | Stroop (1935) |
 | | Math & Patterns | `pts` | Full | Fluid Reasoning |
-| | N-Back (2-Back) | `%` | Full | Kirchner (1958) |
+| | N-Back (2-Back) | `%` + SDT `d'` | Full | Kirchner (1958) |
 | | Wisconsin Card Sort | `pts` | Full | Berg (1948) WCST |
+| | Progressive Matrices | `pts` (0–10) | Full | Raven (1938) RPM |
 | **6. Writing & Processing** | Typing Speed | `WPM` | Standard | Motor Lexical Speed |
 | | Chimp Test | `numbers` | Full | Inoue & Matsuzawa (2007) |
 | | Digit-Symbol Coding | `pts` | Full | Wechsler WAIS (DSST) |
-| | Tower of London | `% efficiency` | Full | Shallice (1982) ToL |
+| | Tower of London | `% efficiency` (BFS optimal) | Full | Shallice (1982) ToL |
+| | Backward Digit Span | `digits` (reverse) | Full | Wechsler WAIS-IV |
 
 ---
 
@@ -134,7 +140,7 @@ The repository includes `.github/workflows/ci-deploy.yml`, which automatically r
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Plugin registry, lazy chunking, cookie + `localStorage` vault, scoring math, audio engine, and responsive layout system |
 | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | Academic HCI foundations, exact color tokens across all 4 themes, typography rules, and WCAG 2.2 checklist |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | How to add new cognitive tests, coding & accessibility standards, and pull request workflow |
-| [`CONTRIBUTING_I18N.md`](./CONTRIBUTING_I18N.md) | Step-by-step guide (EN & PT-BR) for contributing new languages with automated parity checks |
+| [`CONTRIBUTING_I18N.md`](./CONTRIBUTING_I18N.md) | Step-by-step guide for contributing new languages with automated parity checks |
 | [`SECURITY.md`](./SECURITY.md) | Privacy-by-design static guarantees, local storage boundaries, and vulnerability reporting |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Version history and release notes |
 

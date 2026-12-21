@@ -10,6 +10,7 @@ export interface LocaleDictionary {
     hub: string;
     circuit: string;
     evolution: string;
+    methodology: string;
     account: string;
     startCircuit: string;
     backToHub: string;
@@ -64,6 +65,7 @@ export interface LocaleDictionary {
     wpm: string;
     errorMs: string;
     bitsPerSec: string;
+    cowanK: string;
   };
   metrics: {
     accuracy: string;
@@ -88,6 +90,10 @@ export interface LocaleDictionary {
     perseveration: string;
     optimalSolves: string;
     totalMoves: string;
+    dPrime: string;
+    ies: string;
+    lapses: string;
+    simonCost: string;
   };
   hub: {
     headline: string;
@@ -235,6 +241,43 @@ export interface LocaleDictionary {
     'high-contrast': string;
     'high-contrastDesc': string;
   };
+  methodology: {
+    headerKicker: string;
+    title: string;
+    subtitle: string;
+    normTitle: string;
+    normBody: string;
+    normFormulaLabel: string;
+    normInverseNote: string;
+    percentileFormulaLabel: string;
+    percentileNote: string;
+    tiersTableTitle: string;
+    colTier: string;
+    colIndex: string;
+    colTop: string;
+    aggTitle: string;
+    aggPillarsTitle: string;
+    aggPillarsDesc: string;
+    aggDeltaTitle: string;
+    aggDeltaDesc: string;
+    aggInputTitle: string;
+    aggInputDesc: string;
+    algosTitle: string;
+    algoMedianTitle: string;
+    algoMedianDesc: string;
+    algoSdtTitle: string;
+    algoSdtDesc: string;
+    algoIesTitle: string;
+    algoIesDesc: string;
+    algoCowanTitle: string;
+    algoCowanDesc: string;
+    algoFittsTitle: string;
+    algoFittsDesc: string;
+    algoConflictTitle: string;
+    algoConflictDesc: string;
+    noteTitle: string;
+    noteBody: string;
+  };
   tests: Record<
     string,
     {
@@ -295,6 +338,19 @@ export interface LocaleDictionary {
     tolOptimalMoves: string;
     tolMovesUsed: string;
     tolControlsHint: string;
+    pvtWaitCounter: string;
+    pvtStopCounter: string;
+    choicePrompt: string;
+    changeStudy: string;
+    changeRetention: string;
+    changeProbe: string;
+    changeSame: string;
+    changeDifferent: string;
+    simonRuleLeft: string;
+    simonRuleRight: string;
+    matrixPrompt: string;
+    backwardWatch: string;
+    backwardTypeReverse: string;
   };
   stroopColors: {
     cyan: string;
@@ -313,12 +369,13 @@ export const ptBR: LocaleDictionary = {
     htmlLang: 'pt-BR',
     appTitle: 'NeuroBench — Laboratório de Benchmark Cognitivo',
     appDescription:
-      'Meça e acompanhe sua evolução cognitiva diária, semanal, mensal e anual em 24 desafios neuropsicológicos modulares de reação, coordenação, memória, percepção, lógica e processamento.',
+      'Meça e acompanhe sua evolução cognitiva diária, semanal, mensal e anual em 30 desafios neuropsicológicos modulares de reação, coordenação, memória, percepção, lógica e processamento.',
   },
   nav: {
     hub: 'Hub',
     circuit: 'Circuito',
     evolution: 'Evolução',
+    methodology: 'Cálculos',
     account: 'Conta',
     startCircuit: 'Iniciar Circuito',
     backToHub: 'Voltar ao Hub',
@@ -373,6 +430,7 @@ export const ptBR: LocaleDictionary = {
     wpm: 'WPM',
     errorMs: 'ms erro',
     bitsPerSec: 'bits/s',
+    cowanK: 'K',
   },
   metrics: {
     accuracy: 'Precisão',
@@ -397,6 +455,10 @@ export const ptBR: LocaleDictionary = {
     perseveration: 'Perseveração',
     optimalSolves: 'Soluções ótimas',
     totalMoves: 'Movimentos',
+    dPrime: "Sensibilidade d'",
+    ies: 'IES (Eficiência)',
+    lapses: 'Lapsos (>500ms)',
+    simonCost: 'Custo Simon',
   },
   hub: {
     headline: 'Hub Central de Desempenho',
@@ -462,9 +524,9 @@ export const ptBR: LocaleDictionary = {
     standardTitle: 'Circuito Padrão · 6 Pilares',
     standardDesc: 'Um desafio representativo de cada pilar cognitivo para medir seu índice geral em poucos minutos.',
     standardMeta: '6 testes · ~4 minutos',
-    completeTitle: 'Circuito Completo · 24 Desafios',
-    completeDesc: 'Avaliação exaustiva passando por todos os 24 módulos de reflexo, motor, memória, percepção, lógica e processamento.',
-    completeMeta: '24 testes · ~18 minutos',
+    completeTitle: 'Circuito Completo · 30 Desafios',
+    completeDesc: 'Avaliação exaustiva passando por todos os 30 módulos de reflexo, motor, memória, percepção, lógica e processamento.',
+    completeMeta: '30 testes · ~22 minutos',
     startStandard: 'Iniciar Circuito Padrão',
     startComplete: 'Iniciar Circuito Completo',
     stepProgress: 'Etapa {current} de {total}',
@@ -485,7 +547,7 @@ export const ptBR: LocaleDictionary = {
     title: 'Evolução e Histórico',
     subtitle: 'Analise médias diárias, semanais, mensais e anuais e inspecione cada sessão registrada na sua conta.',
     selectTest: 'Filtrar por desafio',
-    allTestsOverview: 'Todos os 24 desafios',
+    allTestsOverview: 'Todos os 30 desafios',
     recentHistory: 'Sessões Registradas',
     noAttemptsInWindow: 'Nenhuma tentativa encontrada para os filtros selecionados.',
     dateCol: 'Data',
@@ -544,6 +606,57 @@ export const ptBR: LocaleDictionary = {
     amberDesc: 'Noturno baixo azul + âmbar',
     'high-contrast': 'Alto Contraste AAA',
     'high-contrastDesc': 'WCAG 2.2 AAA (7:1+ visibilidade)',
+  },
+  methodology: {
+    headerKicker: 'testes · 6 pilares · 100% local',
+    title: 'Como os Cálculos Funcionam',
+    subtitle:
+      'Resumo direto das fórmulas usadas no NeuroBench para transformar tempos, acertos e níveis em índice 0–100, percentil estimado e métricas psicométricas.',
+    normTitle: 'Índice Normalizado (0–100) e Percentil',
+    normBody:
+      'Cada teste gera uma unidade própria (ms, WPM, bits/s, dígitos ou Cowan K). Para permitir comparação no radar e na média geral, todo resultado bruto é convertido para uma escala comum de 0 a 100 entre uma referência inicial (10 pts) e um alvo de elite (98 pts).',
+    normFormulaLabel: 'Escala linear calibrada (maior = melhor)',
+    normInverseNote:
+      'Em testes onde menor é melhor (como ms de reação ou segundos na Tabela de Schulte), o numerador é invertido: (base − x) / (base − elite).',
+    percentileFormulaLabel: 'Curva logística de percentil estimado',
+    percentileNote:
+      'Converte o índice 0–100 em uma faixa suave de percentil (1 a 99) centrada em 52 pontos, exibida como "Top X%".',
+    tiersTableTitle: 'Faixas de Classificação',
+    colTier: 'Faixa',
+    colIndex: 'Índice',
+    colTop: 'Estimativa',
+    aggTitle: 'Média por Pilar, Evolução e Entrada',
+    aggPillarsTitle: '6 Pilares × 5 Testes',
+    aggPillarsDesc:
+      'Cada pilar calcula a média dos índices normalizados registrados nos seus testes dentro da janela selecionada. A Média Cognitiva geral é a média dos pilares com atividade.',
+    aggDeltaTitle: 'Janelas Temporais e Delta',
+    aggDeltaDesc:
+      'Os recortes Diário, Semanal (7d), Mensal (30d) e Anual (12m) comparam sua média atual diretamente contra o período imediatamente anterior para calcular o ganho ou queda em pontos.',
+    aggInputTitle: 'Separação Mouse vs. Toque',
+    aggInputDesc:
+      'Cada tentativa salva se foi feita por mouse/teclado ou tela sensível ao toque. Você pode filtrar separadamente para evitar que a latência do dispositivo distorça sua curva.',
+    algosTitle: 'Métricas Psicométricas dos Jogos',
+    algoMedianTitle: 'Mediana, MAD e Consistência (IIV)',
+    algoMedianDesc:
+      'Nos testes de reação e PVT usamos a Mediana em vez da média simples, impedindo que uma única distração (lapso >500 ms) destrua o resultado. A consistência mede o quanto suas rodadas ficaram estáveis usando o desvio mediano absoluto escalado.',
+    algoSdtTitle: "Teoria de Detecção de Sinais (d')",
+    algoSdtDesc:
+      'Usada em Go/No-Go, Memória Verbal, N-Back e Detecção de Mudança. Separa sensibilidade real de chute aleatório comparando taxa de acertos (H) contra falsos alarmes (FA) com correção log-linear.',
+    algoIesTitle: 'Eficiência Inversa (IES)',
+    algoIesDesc:
+      'Aplicada no Stroop, Simon e Reação de Escolha. Divide o tempo de resposta pela precisão para penalizar respostas apressadas com muitos erros — quanto menor o IES, mais rápido e preciso você foi.',
+    algoCowanTitle: "Capacidade Visual (Cowan's K)",
+    algoCowanDesc:
+      'Na Detecção de Mudança, estima quantos objetos visuais (K) você consegue manter simultaneamente na memória de trabalho a partir do tamanho do conjunto (N) e da diferença entre acertos e falsos alarmes.',
+    algoFittsTitle: 'Vazão Motora (Lei de Fitts)',
+    algoFittsDesc:
+      'No Fitts Shuttle, relaciona a distância (D) e a largura (W) das barras ao tempo de movimento, expressando sua coordenação motora fina em bits por segundo.',
+    algoConflictTitle: 'Custo de Conflito e Caminho Ótimo (BFS)',
+    algoConflictDesc:
+      'No Flanker e no Simon medimos quantos milissegundos extras o cérebro leva em estímulos conflitantes. Na Torre de Londres, sua eficiência compara suas jogadas ao mínimo matemático exato calculado por busca em largura (BFS).',
+    noteTitle: 'Transparência e Privacidade',
+    noteBody:
+      'Todos os cálculos rodam localmente no seu navegador, sem servidores externos. As curvas e percentis servem para acompanhamento pessoal e comparação longitudinal — não substituem avaliação clínica ou diagnóstico médico.',
   },
   tests: {
     'visual-reaction': {
@@ -690,6 +803,42 @@ export const ptBR: LocaleDictionary = {
       instructions: 'Mova as esferas uma por vez entre os 3 pinos (capacidades 3, 2 e 1) até igualar o diagrama alvo no menor número de movimentos.',
       controls: 'Clique nos pinos ou teclas 1, 2, 3',
     },
+    'pvt-vigilance': {
+      name: 'Vigilância Psicomotora (PVT)',
+      shortDesc: 'Atenção sustentada e detecção de lapsos com cronômetro LED.',
+      instructions: 'Observe o visor escuro. Assim que o contador de milissegundos disparar em intervalos imprevisíveis, pare-o imediatamente em 8 rodadas.',
+      controls: 'Clique, toque na tela ou barra de espaço',
+    },
+    'choice-reaction': {
+      name: 'Reação de Escolha (Hick-Hyman)',
+      shortDesc: 'Decisão motora rápida entre 4 canais calibrados (16 estímulos).',
+      instructions: 'Acione o painel correspondente assim que ele iluminar. Mede a velocidade de decisão sob incerteza de 2 bits (4 escolhas).',
+      controls: 'Toque nos painéis ou teclas D, F, J, K / 1–4',
+    },
+    'change-detection': {
+      name: 'Detecção de Mudança (Cowan K)',
+      shortDesc: 'Capacidade de memória de trabalho visual em matrizes coloridas.',
+      instructions: 'Memorize os blocos exibidos rapidamente. Após a pausa, informe se o arranjo permaneceu IGUAL ou se algum bloco MUDOU de cor.',
+      controls: 'Botões Igual / Mudou ou teclas A / D',
+    },
+    'simon-task': {
+      name: 'Conflito Espacial de Simon',
+      shortDesc: 'Inibição de compatibilidade espacial em 30s (Círculo vs Losango).',
+      instructions: 'Pressione ESQUERDA para o círculo ciano e DIREITA para o losango âmbar, ignorando em qual lado da tela o símbolo aparece.',
+      controls: 'Botões Esquerda/Direita ou teclas A / D / Setas',
+    },
+    'matrix-reasoning': {
+      name: 'Matrizes Progressivas (Raven)',
+      shortDesc: 'Dedução lógica não-verbal em 10 matrizes geométricas 3×3.',
+      instructions: 'Descubra as regras de forma, quantidade, rotação e preenchimento em cada matriz 3×3 e escolha a peça que completa o espaço "?".',
+      controls: 'Clique nas alternativas ou teclas 1, 2, 3, 4',
+    },
+    'backward-span': {
+      name: 'Amplitude Numérica Inversa',
+      shortDesc: 'Manipulação ativa na memória de trabalho: digite os números ao contrário.',
+      instructions: 'Observe cada dígito exibido em sequência e digite toda a série na ORDEM INVERSA. Protocolo WAIS-IV com duas chances.',
+      controls: 'Teclado numérico ou teclado tátil embutido',
+    },
   },
   gameplay: {
     waitForGreen: 'Aguarde o verde...',
@@ -742,6 +891,19 @@ export const ptBR: LocaleDictionary = {
     tolOptimalMoves: 'Ótimo',
     tolMovesUsed: 'Movimentos',
     tolControlsHint: 'Selecione um pino para pegar a esfera do topo e clique no pino de destino (ou teclas 1-3).',
+    pvtWaitCounter: 'Mantenha vigilância — aguarde o contador disparar...',
+    pvtStopCounter: 'PARE O CONTADOR!',
+    choicePrompt: 'Acione o painel iluminado o mais rápido possível',
+    changeStudy: 'Memorize o arranjo',
+    changeRetention: 'Mantenha na mente...',
+    changeProbe: 'Algum bloco mudou de cor?',
+    changeSame: 'Igual',
+    changeDifferent: 'Mudou',
+    simonRuleLeft: 'Círculo Ciano = Esquerda',
+    simonRuleRight: 'Losango Âmbar = Direita',
+    matrixPrompt: 'Qual peça completa a matriz 3×3?',
+    backwardWatch: 'Memorize a sequência...',
+    backwardTypeReverse: 'Digite na ordem INVERSA',
   },
   stroopColors: {
     cyan: 'Ciano',

@@ -21,7 +21,7 @@ const REFERENCE_CARDS: WcstCard[] = [
 ];
 
 const COLORS: Record<CardColor, string> = {
-  cyan: '#22D3EE',
+  cyan: '#06B6D4',
   amber: '#F59E0B',
   emerald: '#10B981',
   rose: '#F43F5E',
@@ -36,7 +36,6 @@ const TOTAL_CARDS = 24;
 const STREAK_TO_SHIFT = 5;
 
 function makeStimulusCard(): WcstCard {
-  // Choose distinct indices for color, shape, and count so each dimension points to a different reference pile
   const indices = [0, 1, 2, 3];
   for (let i = indices.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -99,6 +98,7 @@ export default function WisconsinSortTest({ onComplete, onLiveStat }: GameArenaP
   const [currentCard, setCurrentCard] = useState<WcstCard>(() => makeStimulusCard());
   const [feedback, setFeedback] = useState<'idle' | 'ok' | 'err'>('idle');
   const [selectedPile, setSelectedPile] = useState<number | null>(null);
+  const advanceTimerRef = useRef<number | null>(null);
 
   const stateRef = useRef({
     ruleIdx: Math.floor(Math.random() * 3),
@@ -111,6 +111,13 @@ export default function WisconsinSortTest({ onComplete, onLiveStat }: GameArenaP
     finished: false,
     locked: false,
   });
+
+  useEffect(() => {
+    return () => {
+      stateRef.current.finished = true;
+      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     onLiveStat?.(dict.arena.round, `${Math.min(cardIndex + 1, TOTAL_CARDS)} / ${TOTAL_CARDS}`);
@@ -149,7 +156,8 @@ export default function WisconsinSortTest({ onComplete, onLiveStat }: GameArenaP
         setFeedback('err');
       }
 
-      window.setTimeout(() => {
+      advanceTimerRef.current = window.setTimeout(() => {
+        if (s.finished) return;
         const nextIdx = cardIndex + 1;
         if (nextIdx >= TOTAL_CARDS) {
           s.finished = true;
@@ -191,33 +199,32 @@ export default function WisconsinSortTest({ onComplete, onLiveStat }: GameArenaP
 
   return (
     <div className="flex-1 flex flex-col justify-between p-4 sm:p-7 select-none nb-instrument-grid">
-      {/* Header hint */}
-      <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8]">
+      <div className="flex items-center justify-between text-xs font-mono text-[var(--text-secondary)]">
         <span>{dict.gameplay.wcstPrompt}</span>
         <span className="tabular-nums">
           {cardIndex + 1} / {TOTAL_CARDS}
         </span>
       </div>
 
-      {/* 4 Reference Piles */}
       <div className="w-full max-w-2xl mx-auto grid grid-cols-4 gap-2.5 sm:gap-4 my-4">
         {REFERENCE_CARDS.map((refCard, idx) => {
           const isSelected = selectedPile === idx;
           const borderClass =
             isSelected && feedback === 'ok'
-              ? 'border-[#10B981] bg-[#10B981]/12'
+              ? 'border-[var(--state-success)] bg-[#10B981]/12'
               : isSelected && feedback === 'err'
-                ? 'border-[#F43F5E] bg-[#F43F5E]/12'
-                : 'border-[#2E3D59] bg-[#0F141F] hover:border-[#06B6D4]';
+                ? 'border-[var(--state-error)] bg-[#F43F5E]/12'
+                : 'border-[var(--border-strong)] bg-[var(--surface-1)] hover:border-[var(--accent-primary)]';
 
           return (
             <button
               key={idx}
               type="button"
+              aria-label={`Pile ${idx + 1}`}
               onClick={() => handleSort(idx)}
               className={`min-h-[104px] sm:min-h-[126px] p-2.5 rounded-xl border transition-colors flex flex-col items-center justify-between ${borderClass}`}
             >
-              <span className="text-[11px] font-mono text-[#64748B] self-start">
+              <span className="text-[11px] font-mono text-[var(--text-muted)] self-start">
                 [{idx + 1}]
               </span>
               <CardGlyphs card={refCard} compact />
@@ -227,30 +234,29 @@ export default function WisconsinSortTest({ onComplete, onLiveStat }: GameArenaP
         })}
       </div>
 
-      {/* Active Stimulus Card & Feedback Readout */}
       <div className="flex flex-col items-center justify-center gap-3 my-2">
         <div
           key={cardIndex}
-          className={`w-36 h-44 sm:w-40 sm:h-48 rounded-xl bg-[#161D2C] border-2 flex flex-col items-center justify-center p-4 animate-nb-pop transition-colors ${
+          className={`w-36 h-44 sm:w-40 sm:h-48 rounded-xl bg-[var(--surface-1)] border-2 flex flex-col items-center justify-center p-4 animate-nb-pop transition-colors ${
             feedback === 'ok'
-              ? 'border-[#10B981]'
+              ? 'border-[var(--state-success)]'
               : feedback === 'err'
-                ? 'border-[#F43F5E] animate-nb-shake'
-                : 'border-[#06B6D4]/70'
+                ? 'border-[var(--state-error)] animate-nb-shake'
+                : 'border-[var(--accent-primary)]'
           }`}
         >
           <CardGlyphs card={currentCard} />
         </div>
 
-        <div className="h-6 flex items-center justify-center text-xs font-mono font-semibold">
+        <div className="h-6 flex items-center justify-center text-xs font-mono font-semibold" aria-live="polite">
           {feedback === 'ok' && (
-            <span className="text-[#10B981]">✓ {dict.gameplay.wcstCorrect}</span>
+            <span className="text-[var(--state-success)]">✓ {dict.gameplay.wcstCorrect}</span>
           )}
           {feedback === 'err' && (
-            <span className="text-[#F43F5E]">✕ {dict.gameplay.wcstIncorrect}</span>
+            <span className="text-[var(--state-error)]">✕ {dict.gameplay.wcstIncorrect}</span>
           )}
           {feedback === 'idle' && (
-            <span className="text-[#64748B]">{dict.gameplay.wcstChoosePile}</span>
+            <span className="text-[var(--text-muted)]">{dict.gameplay.wcstChoosePile}</span>
           )}
         </div>
       </div>

@@ -3,10 +3,10 @@ import { sensory } from '../../core/audio';
 import type { GameArenaProps } from '../../core/types';
 import { useBenchmarkStore } from '../../hooks/useBenchmarkStore';
 
-type Bead = 'C' | 'A' | 'R'; // Cyan, Amber, Rose (dual-coded with letter for accessibility)
-type PegState = [Bead[], Bead[], Bead[]]; // Bottom -> Top per peg
+type Bead = 'C' | 'A' | 'R';
+type PegState = [Bead[], Bead[], Bead[]];
 
-interface TolPuzzle {
+export interface TolPuzzle {
   start: PegState;
   goal: PegState;
   optimalMoves: number;
@@ -14,8 +14,8 @@ interface TolPuzzle {
 
 const PEG_CAPACITIES: [number, number, number] = [3, 2, 1];
 
-// 5 verified Shallice Tower of London problems with exact BFS-verified optimal move counts
-const PUZZLES: TolPuzzle[] = [
+// 5 verified Shallice Tower of London problems with exact BFS-verified 1..5 optimal move counts
+export const TOL_PUZZLES: TolPuzzle[] = [
   {
     start: [['R', 'C'], ['A'], []],
     goal: [['R'], ['A', 'C'], []],
@@ -28,27 +28,27 @@ const PUZZLES: TolPuzzle[] = [
   },
   {
     start: [['R', 'C'], ['A'], []],
-    goal: [['C', 'A'], ['R'], []],
+    goal: [['R', 'A', 'C'], [], []],
     optimalMoves: 3,
   },
   {
-    start: [['R', 'C', 'A'], [], []],
-    goal: [['A', 'C'], ['R'], []],
+    start: [['R', 'C'], ['A'], []],
+    goal: [['A'], ['C', 'R'], []],
     optimalMoves: 4,
   },
   {
     start: [['R', 'C'], ['A'], []],
-    goal: [['A', 'R', 'C'], [], []],
-    optimalMoves: 4,
+    goal: [['C', 'A'], ['R'], []],
+    optimalMoves: 5,
   },
 ];
 
-const TOTAL_OPTIMAL = PUZZLES.reduce((s, p) => s + p.optimalMoves, 0);
+const TOTAL_OPTIMAL = TOL_PUZZLES.reduce((s, p) => s + p.optimalMoves, 0);
 
 const BEAD_STYLE: Record<Bead, { bg: string; border: string; text: string }> = {
   C: { bg: '#06B6D4', border: '#22D3EE', text: '#080B12' },
   A: { bg: '#F59E0B', border: '#FBBF24', text: '#080B12' },
-  R: { bg: '#F43F5E', border: '#FB7185', text: '#080B12' },
+  R: { bg: '#F43F5E', border: '#FB7185', text: '#FFFFFF' },
 };
 
 function clonePegs(p: PegState): PegState {
@@ -67,7 +67,7 @@ function pegsEqual(a: PegState, b: PegState): boolean {
 
 function MiniTargetBoard({ goal }: { goal: PegState }) {
   return (
-    <div className="px-4 py-3 rounded-lg bg-[#0F141F] border border-[#1D273B] flex items-end justify-center gap-5">
+    <div className="px-4 py-3 rounded-lg bg-[var(--surface-1)] border border-[var(--border-subtle)] flex items-end justify-center gap-5">
       {goal.map((peg, idx) => {
         const cap = PEG_CAPACITIES[idx];
         return (
@@ -78,7 +78,7 @@ function MiniTargetBoard({ goal }: { goal: PegState }) {
             >
               <div
                 aria-hidden="true"
-                className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 rounded-t bg-[#334155]"
+                className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 rounded-t bg-[var(--border-strong)]"
                 style={{ height: cap * 24 + 4 }}
               />
               {peg.map((b, bi) => (
@@ -91,7 +91,7 @@ function MiniTargetBoard({ goal }: { goal: PegState }) {
                 </span>
               ))}
             </div>
-            <div className="w-9 h-1 rounded-full bg-[#334155]" />
+            <div className="w-9 h-1 rounded-full bg-[var(--border-strong)]" />
           </div>
         );
       })}
@@ -102,10 +102,11 @@ function MiniTargetBoard({ goal }: { goal: PegState }) {
 export default function TowerOfLondonTest({ onComplete, onLiveStat }: GameArenaProps) {
   const { dict } = useBenchmarkStore();
   const [puzzleIdx, setPuzzleIdx] = useState(0);
-  const [pegs, setPegs] = useState<PegState>(() => clonePegs(PUZZLES[0].start));
+  const [pegs, setPegs] = useState<PegState>(() => clonePegs(TOL_PUZZLES[0].start));
   const [pickedPeg, setPickedPeg] = useState<number | null>(null);
   const [movesInPuzzle, setMovesInPuzzle] = useState(0);
   const [solvedFlash, setSolvedFlash] = useState(false);
+  const advanceTimerRef = useRef<number | null>(null);
 
   const statsRef = useRef({
     totalMoves: 0,
@@ -116,12 +117,19 @@ export default function TowerOfLondonTest({ onComplete, onLiveStat }: GameArenaP
     finished: false,
   });
 
-  const puzzle = PUZZLES[puzzleIdx];
+  useEffect(() => {
+    return () => {
+      statsRef.current.finished = true;
+      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
+    };
+  }, []);
+
+  const puzzle = TOL_PUZZLES[puzzleIdx];
 
   useEffect(() => {
     onLiveStat?.(
       dict.arena.level,
-      `${puzzleIdx + 1}/${PUZZLES.length} · ${movesInPuzzle}/${puzzle.optimalMoves}`,
+      `${puzzleIdx + 1}/${TOL_PUZZLES.length} · ${movesInPuzzle}/${puzzle.optimalMoves}`,
     );
   }, [dict.arena.level, movesInPuzzle, onLiveStat, puzzle.optimalMoves, puzzleIdx]);
 
@@ -175,9 +183,10 @@ export default function TowerOfLondonTest({ onComplete, onLiveStat }: GameArenaP
         setSolvedFlash(true);
         sensory.levelUp();
 
-        window.setTimeout(() => {
+        advanceTimerRef.current = window.setTimeout(() => {
+          if (s.finished) return;
           const nextIdx = puzzleIdx + 1;
-          if (nextIdx >= PUZZLES.length) {
+          if (nextIdx >= TOL_PUZZLES.length) {
             s.finished = true;
             const efficiency = Math.min(
               100,
@@ -192,14 +201,14 @@ export default function TowerOfLondonTest({ onComplete, onLiveStat }: GameArenaP
             onComplete({
               rawValue: efficiency,
               secondaryMetrics: [
-                { labelKey: 'optimalSolves', value: `${s.optimalSolves}/${PUZZLES.length}` },
+                { labelKey: 'optimalSolves', value: `${s.optimalSolves}/${TOL_PUZZLES.length}` },
                 { labelKey: 'totalMoves', value: `${s.totalMoves} (${TOTAL_OPTIMAL} min)` },
                 { labelKey: 'avgDecision', value: `${avgPlanMs} ms` },
               ],
             });
           } else {
             setPuzzleIdx(nextIdx);
-            setPegs(clonePegs(PUZZLES[nextIdx].start));
+            setPegs(clonePegs(TOL_PUZZLES[nextIdx].start));
             setMovesInPuzzle(0);
             setSolvedFlash(false);
             s.puzzleShownAt = performance.now();
@@ -224,28 +233,26 @@ export default function TowerOfLondonTest({ onComplete, onLiveStat }: GameArenaP
 
   return (
     <div className="flex-1 flex flex-col justify-between p-4 sm:p-7 select-none nb-instrument-grid">
-      {/* Top Row: Target Blueprint + Move Budget */}
       <div className="w-full max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="text-center sm:text-left">
-          <div className="text-xs font-mono text-[#94A3B8]">
-            {dict.gameplay.tolTargetLabel} · {puzzleIdx + 1}/{PUZZLES.length}
+          <div className="text-xs font-mono text-[var(--text-secondary)]">
+            {dict.gameplay.tolTargetLabel} · {puzzleIdx + 1}/{TOL_PUZZLES.length}
           </div>
-          <div className="text-sm text-[#CBD5E1] mt-1">
+          <div className="text-sm text-[var(--text-secondary)] mt-1">
             {dict.gameplay.tolOptimalMoves}:{' '}
-            <strong className="font-mono text-[#22D3EE] tabular-nums">{puzzle.optimalMoves}</strong>
+            <strong className="font-mono text-[var(--accent-primary)] tabular-nums">{puzzle.optimalMoves}</strong>
             {' · '}
             {dict.gameplay.tolMovesUsed}:{' '}
-            <strong className="font-mono text-[#E6EDF5] tabular-nums">{movesInPuzzle}</strong>
+            <strong className="font-mono text-[var(--text-primary)] tabular-nums">{movesInPuzzle}</strong>
           </div>
         </div>
 
         <MiniTargetBoard goal={puzzle.goal} />
       </div>
 
-      {/* Interactive 3-Peg Board */}
       <div
-        className={`w-full max-w-xl mx-auto my-6 p-6 rounded-xl bg-[#0F141F] border transition-colors ${
-          solvedFlash ? 'border-[#10B981]' : 'border-[#1D273B]'
+        className={`w-full max-w-xl mx-auto my-6 p-6 rounded-xl bg-[var(--surface-1)] border transition-colors ${
+          solvedFlash ? 'border-[var(--state-success)]' : 'border-[var(--border-subtle)]'
         }`}
       >
         <div className="grid grid-cols-3 gap-4 sm:gap-8 items-end">
@@ -261,20 +268,19 @@ export default function TowerOfLondonTest({ onComplete, onLiveStat }: GameArenaP
                 onClick={() => handlePegClick(idx)}
                 className={`pt-4 pb-3 px-2 rounded-xl border transition-colors flex flex-col items-center justify-end ${
                   isPicked
-                    ? 'bg-[#06B6D4]/12 border-[#22D3EE]'
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)]'
                     : canDrop
-                      ? 'bg-[#161D2C]/80 border-[#06B6D4]/50 hover:border-[#22D3EE]'
-                      : 'bg-[#0C101A]/70 border-[#1D273B] hover:border-[#2E3D59]'
+                      ? 'bg-[var(--surface-2)] border-[var(--accent-primary)]'
+                      : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 <div
                   className="relative w-14 flex flex-col-reverse items-center justify-start gap-2 pb-2"
                   style={{ height: 152 }}
                 >
-                  {/* Peg Rod calibrated to capacity */}
                   <div
                     aria-hidden="true"
-                    className="absolute bottom-0 left-1/2 -translate-x-1/2 w-2 rounded-t bg-[#2E3D59]"
+                    className="absolute bottom-0 left-1/2 -translate-x-1/2 w-2 rounded-t bg-[var(--border-strong)]"
                     style={{ height: cap * 44 + 10 }}
                   />
 
@@ -298,8 +304,8 @@ export default function TowerOfLondonTest({ onComplete, onLiveStat }: GameArenaP
                   })}
                 </div>
 
-                <div className="w-full h-1.5 rounded-full bg-[#334155] mb-2" />
-                <span className="text-[11px] font-mono text-[#94A3B8] tabular-nums">
+                <div className="w-full h-1.5 rounded-full bg-[var(--border-strong)] mb-2" />
+                <span className="text-[11px] font-mono text-[var(--text-secondary)] tabular-nums">
                   [{idx + 1}] max {cap}
                 </span>
               </button>
@@ -308,7 +314,7 @@ export default function TowerOfLondonTest({ onComplete, onLiveStat }: GameArenaP
         </div>
       </div>
 
-      <p className="text-center text-xs text-[#64748B]">
+      <p className="text-center text-xs text-[var(--text-muted)]">
         {dict.gameplay.tolControlsHint}
       </p>
     </div>

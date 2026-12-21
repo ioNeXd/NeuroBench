@@ -16,7 +16,6 @@ const SEQUENCE = [
 ];
 
 function generateNodes(): TrailNode[] {
-  // Stratified 5x4 jittered grid guarantees zero node overlap across mobile & desktop
   const cols = 5;
   const rows = 4;
   const slots: Array<{ xPct: number; yPct: number }> = [];
@@ -32,7 +31,6 @@ function generateNodes(): TrailNode[] {
       });
     }
   }
-  // Fisher-Yates shuffle
   for (let i = slots.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [slots[i], slots[j]] = [slots[j], slots[i]];
@@ -55,6 +53,7 @@ export default function TrailMakingBTest({ deviceProfile, onComplete, onLiveStat
   const startedAtRef = useRef<number | null>(null);
   const mistakesRef = useRef(0);
   const finishedRef = useRef(false);
+  const wrongTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -66,6 +65,13 @@ export default function TrailMakingBTest({ deviceProfile, onComplete, onLiveStat
     }, 90);
     return () => window.clearInterval(timer);
   }, [dict.gameplay.findNextNode, nextIdx, onLiveStat]);
+
+  useEffect(() => {
+    return () => {
+      finishedRef.current = true;
+      if (wrongTimerRef.current) window.clearTimeout(wrongTimerRef.current);
+    };
+  }, []);
 
   const handleNodeTap = useCallback(
     (node: TrailNode) => {
@@ -83,7 +89,7 @@ export default function TrailMakingBTest({ deviceProfile, onComplete, onLiveStat
           finishedRef.current = true;
           const totalSec = Math.max(
             2,
-            Math.round(((performance.now() - (startedAtRef.current ?? performance.now())) / 100) ) / 10,
+            Math.round((performance.now() - (startedAtRef.current ?? performance.now())) / 100) / 10,
           );
           const accuracy = Math.round(
             (nodes.length / Math.max(1, nodes.length + mistakesRef.current)) * 100,
@@ -102,7 +108,8 @@ export default function TrailMakingBTest({ deviceProfile, onComplete, onLiveStat
         mistakesRef.current += 1;
         sensory.error();
         setWrongIdx(node.index);
-        window.setTimeout(() => setWrongIdx(null), 220);
+        if (wrongTimerRef.current) window.clearTimeout(wrongTimerRef.current);
+        wrongTimerRef.current = window.setTimeout(() => setWrongIdx(null), 220);
       }
     },
     [nextIdx, nodes.length, onComplete],
@@ -114,17 +121,16 @@ export default function TrailMakingBTest({ deviceProfile, onComplete, onLiveStat
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-6 select-none">
-      <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8] mb-3">
+      <div className="flex items-center justify-between text-xs font-mono text-[var(--text-secondary)] mb-3">
         <span>
           {dict.gameplay.findNextNode}:{' '}
-          <strong className="text-[#22D3EE] text-sm">{SEQUENCE[nextIdx] ?? '✓'}</strong>
+          <strong className="text-[var(--accent-primary)] text-sm">{SEQUENCE[nextIdx] ?? '✓'}</strong>
           {' · '}1 → A → 2 → B … 10 → J
         </span>
         <span className="tabular-nums">{elapsedSec.toFixed(1)}s</span>
       </div>
 
-      {/* Vector Trail Canvas */}
-      <div className="flex-1 min-h-[380px] relative rounded-xl bg-[#0C101A] border border-[#1D273B] nb-instrument-grid overflow-hidden">
+      <div className="flex-1 min-h-[380px] relative rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] nb-instrument-grid overflow-hidden">
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
@@ -134,8 +140,8 @@ export default function TrailMakingBTest({ deviceProfile, onComplete, onLiveStat
           {completedNodes.length > 1 && (
             <polyline
               fill="none"
-              stroke="#06B6D4"
-              strokeOpacity="0.55"
+              stroke="var(--accent-primary)"
+              strokeOpacity="0.6"
               strokeWidth="0.65"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -167,15 +173,15 @@ export default function TrailMakingBTest({ deviceProfile, onComplete, onLiveStat
               className={`absolute ${nodeSizeClass} rounded-full font-mono font-bold tabular-nums border transition-colors flex items-center justify-center ${
                 isDone
                   ? isLastDone
-                    ? 'bg-[#06B6D4] border-[#22D3EE] text-[#080B12]'
-                    : 'bg-[#06B6D4]/20 border-[#06B6D4]/60 text-[#22D3EE]'
+                    ? 'bg-[var(--accent-primary)] border-[var(--accent-hover)] text-[var(--accent-contrast)]'
+                    : 'bg-[var(--accent-soft)] border-[var(--accent-primary)]/60 text-[var(--accent-primary)]'
                   : isWrong
-                    ? 'bg-[#F43F5E]/25 border-[#F43F5E] text-[#F43F5E]'
+                    ? 'bg-[#F43F5E]/25 border-[var(--state-error)] text-[var(--state-error)]'
                     : isCurrentStart
-                      ? 'bg-[#161D2C] border-[#06B6D4] text-[#E6EDF5]'
+                      ? 'bg-[var(--surface-2)] border-[var(--accent-primary)] text-[var(--text-primary)]'
                       : isLetter
-                        ? 'bg-[#111726] border-[#334155] hover:border-[#06B6D4]/70 text-[#CBD5E1]'
-                        : 'bg-[#0F141F] border-[#2E3D59] hover:border-[#06B6D4]/70 text-[#E6EDF5]'
+                        ? 'bg-[var(--surface-2)] border-[var(--border-strong)] hover:border-[var(--accent-primary)] text-[var(--text-primary)]'
+                        : 'bg-[var(--bg-subtle)] border-[var(--border-strong)] hover:border-[var(--accent-primary)] text-[var(--text-primary)]'
               }`}
             >
               {node.label}

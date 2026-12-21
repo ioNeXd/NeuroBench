@@ -23,30 +23,34 @@ export default function VisualMemoryTest({ onComplete, onLiveStat }: GameArenaPr
   const { dict } = useBenchmarkStore();
   const [level, setLevel] = useState(1);
   const [lives, setLives] = useState(3);
-  const [phase, setPhase] = useState<'show' | 'input'>('show');
+  const [phase, setPhase] = useState<'show' | 'input' | 'transition'>('show');
   const [targets, setTargets] = useState<Set<number>>(() => pickCells(9, 3));
   const [found, setFound] = useState<Set<number>>(new Set());
   const [wrong, setWrong] = useState<Set<number>>(new Set());
   const mistakesRef = useRef(0);
   const timerRef = useRef<number | null>(null);
+  const finishedRef = useRef(false);
 
   const { size, targets: targetCount } = getGridConfig(level);
 
   const startLevel = useCallback((nextLevel: number) => {
+    if (finishedRef.current) return;
     if (timerRef.current) window.clearTimeout(timerRef.current);
     const cfg = getGridConfig(nextLevel);
+    setLevel(nextLevel);
     setTargets(pickCells(cfg.size * cfg.size, cfg.targets));
     setFound(new Set());
     setWrong(new Set());
     setPhase('show');
     timerRef.current = window.setTimeout(() => {
-      setPhase('input');
+      if (!finishedRef.current) setPhase('input');
     }, Math.min(1800, 950 + nextLevel * 80));
   }, []);
 
   useEffect(() => {
     startLevel(1);
     return () => {
+      finishedRef.current = true;
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
   }, [startLevel]);
@@ -56,7 +60,7 @@ export default function VisualMemoryTest({ onComplete, onLiveStat }: GameArenaPr
   }, [dict.arena.level, dict.arena.lives, level, lives, onLiveStat]);
 
   const handleTile = (idx: number) => {
-    if (phase !== 'input' || found.has(idx) || wrong.has(idx)) return;
+    if (finishedRef.current || phase !== 'input' || found.has(idx) || wrong.has(idx)) return;
 
     if (targets.has(idx)) {
       const nextFound = new Set(found);
@@ -65,9 +69,9 @@ export default function VisualMemoryTest({ onComplete, onLiveStat }: GameArenaPr
       sensory.hit(nextFound.size);
 
       if (nextFound.size === targetCount) {
+        setPhase('transition');
         sensory.levelUp();
         const nextLevel = level + 1;
-        setLevel(nextLevel);
         timerRef.current = window.setTimeout(() => startLevel(nextLevel), 480);
       }
     } else {
@@ -78,9 +82,11 @@ export default function VisualMemoryTest({ onComplete, onLiveStat }: GameArenaPr
       sensory.error();
 
       if (nextWrong.size >= 3) {
+        setPhase('transition');
         const nextLives = lives - 1;
         setLives(nextLives);
         if (nextLives <= 0) {
+          finishedRef.current = true;
           onComplete({
             rawValue: level,
             secondaryMetrics: [
@@ -97,7 +103,7 @@ export default function VisualMemoryTest({ onComplete, onLiveStat }: GameArenaPr
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-5 gap-5 select-none">
-      <div className="text-sm font-medium text-[#94A3B8]">
+      <div className="text-sm font-medium text-[var(--text-secondary)]">
         {phase === 'show' ? dict.gameplay.memorizePattern : dict.gameplay.reproducePattern}
       </div>
 
@@ -114,6 +120,7 @@ export default function VisualMemoryTest({ onComplete, onLiveStat }: GameArenaPr
             <button
               key={idx}
               type="button"
+              disabled={phase !== 'input'}
               onPointerDown={(e) => {
                 e.preventDefault();
                 handleTile(idx);
@@ -121,10 +128,10 @@ export default function VisualMemoryTest({ onComplete, onLiveStat }: GameArenaPr
               aria-label={`Tile ${idx + 1}`}
               className={`rounded-xl border transition-all duration-150 ${
                 isLit || isFound
-                  ? 'bg-[#06B6D4] border-[#22D3EE] scale-[0.98]'
+                  ? 'bg-[var(--accent-primary)] border-[var(--accent-hover)] scale-[0.98]'
                   : isWrong
-                    ? 'bg-[#F43F5E]/35 border-[#F43F5E] animate-nb-shake'
-                    : 'bg-[#111622] border-[#1E293B] hover:border-[#334155]'
+                    ? 'bg-[#F43F5E]/35 border-[var(--state-error)] animate-nb-shake'
+                    : 'bg-[var(--surface-1)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
               }`}
             />
           );

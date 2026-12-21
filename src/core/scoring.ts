@@ -24,11 +24,11 @@ export function scoreToPercentile(score: number): number {
 
 /**
  * Evaluates lower-is-better metrics (e.g., ms, seconds, deviation ms).
- * `elite` maps near 96, `poor` maps near 10.
+ * `elite` maps near 98, `poor` maps near 10.
  */
 function scoreLowerIsBetter(raw: number, elite: number, poor: number): EvaluatedScore {
   const safeRaw = Number.isFinite(raw) ? raw : poor;
-  const ratio = (poor - safeRaw) / Math.max(1, poor - elite);
+  const ratio = (poor - safeRaw) / Math.max(1e-6, poor - elite);
   const normalizedScore = Math.round(clamp(10 + ratio * 88, 0, 100));
   return {
     normalizedScore,
@@ -38,11 +38,11 @@ function scoreLowerIsBetter(raw: number, elite: number, poor: number): Evaluated
 }
 
 /**
- * Evaluates higher-is-better metrics (e.g., levels, digits, WPM, %, points).
+ * Evaluates higher-is-better metrics (e.g., levels, digits, WPM, %, points, Cowan K).
  */
 function scoreHigherIsBetter(raw: number, poor: number, elite: number): EvaluatedScore {
   const safeRaw = Number.isFinite(raw) ? raw : poor;
-  const ratio = (safeRaw - poor) / Math.max(1, elite - poor);
+  const ratio = (safeRaw - poor) / Math.max(1e-6, elite - poor);
   const normalizedScore = Math.round(clamp(10 + ratio * 88, 0, 100));
   return {
     normalizedScore,
@@ -53,18 +53,24 @@ function scoreHigherIsBetter(raw: number, poor: number, elite: number): Evaluate
 
 export function evaluateTestScore(testId: TestId, rawValue: number): EvaluatedScore {
   switch (testId) {
+    // 1. Reflex & Inhibition (5)
     case 'visual-reaction':
-      // Average human ~265ms, elite ~160ms, slow ~460ms
+      // Median RT across 5 rounds: elite ~160ms, slow ~460ms
       return scoreLowerIsBetter(rawValue, 160, 460);
     case 'auditory-reaction':
       // Auditory reaction ~35ms faster than visual: elite ~130ms, slow ~410ms
       return scoreLowerIsBetter(rawValue, 130, 410);
     case 'go-no-go':
-      // Net score in 30s (points penalized for false alarms): poor 4, elite 34
+      // Net score in 30s (hits - 2*falseAlarms): poor 4, elite 34
       return scoreHigherIsBetter(rawValue, 4, 34);
     case 'eriksen-flanker':
-      // Net selective-attention score across 30s (correct - penalties): poor 6, elite 42
+      // Net selective-attention score across 30s: poor 6, elite 42
       return scoreHigherIsBetter(rawValue, 6, 42);
+    case 'pvt-vigilance':
+      // Psychomotor Vigilance Task (Dinges & Powell, 1985): median RT across 8 unpredictable vigilance trials
+      return scoreLowerIsBetter(rawValue, 210, 520);
+
+    // 2. Motor Coordination (5)
     case 'aim-trainer':
       // Average ms per target across 25 targets: elite 320ms, slow 950ms
       return scoreLowerIsBetter(rawValue, 320, 950);
@@ -77,6 +83,11 @@ export function evaluateTestScore(testId: TestId, rawValue: number): EvaluatedSc
     case 'fitts-shuttle':
       // Fitts's Law throughput in bits/s across 16 reciprocal movements: poor 1.6, elite 6.8
       return scoreHigherIsBetter(rawValue, 1.6, 6.8);
+    case 'choice-reaction':
+      // Hick-Hyman 4-Choice Reaction Time (median RT penalized for errors): elite 285ms, slow 720ms
+      return scoreLowerIsBetter(rawValue, 285, 720);
+
+    // 3. Memory (5)
     case 'visual-memory':
       // Max level reached: poor 2, elite 14
       return scoreHigherIsBetter(rawValue, 2, 14);
@@ -89,6 +100,11 @@ export function evaluateTestScore(testId: TestId, rawValue: number): EvaluatedSc
     case 'verbal-memory':
       // Total words correctly judged: poor 8, elite 75
       return scoreHigherIsBetter(rawValue, 8, 75);
+    case 'change-detection':
+      // Luck-Vogel Change Detection: Cowan's K working memory capacity (0..5.0 items): poor 1.0, elite 4.6
+      return scoreHigherIsBetter(rawValue, 1.0, 4.6);
+
+    // 4. Visual Perception (5)
     case 'schulte-table':
       // Total seconds to scan 1..25: elite 14s, slow 65s
       return scoreLowerIsBetter(rawValue, 14, 65);
@@ -99,8 +115,13 @@ export function evaluateTestScore(testId: TestId, rawValue: number): EvaluatedSc
       // Net correct spatial judgments in 45s: poor 3, elite 26
       return scoreHigherIsBetter(rawValue, 3, 26);
     case 'trail-making-b':
-      // Total seconds to connect 1-A-2-B...10-J (20 alternating nodes): elite 15s, slow 68s
+      // Total seconds to connect 1-A-2-B...10-J: elite 15s, slow 68s
       return scoreLowerIsBetter(rawValue, 15, 68);
+    case 'simon-task':
+      // Simon Spatial Interference net score across 30s: poor 6, elite 40
+      return scoreHigherIsBetter(rawValue, 6, 40);
+
+    // 5. Logic & Working Memory (5)
     case 'stroop':
       // Net correct ink choices in 30s: poor 4, elite 30
       return scoreHigherIsBetter(rawValue, 4, 30);
@@ -111,11 +132,16 @@ export function evaluateTestScore(testId: TestId, rawValue: number): EvaluatedSc
       // Accuracy percentage across 2-back trials (0..100): poor 35%, elite 98%
       return scoreHigherIsBetter(rawValue, 35, 98);
     case 'wisconsin-sort':
-      // Net correct set-shifting matches across 24 cards (minus perseverative penalty): poor 6, elite 22
+      // Net correct set-shifting matches across 24 cards: poor 6, elite 22
       return scoreHigherIsBetter(rawValue, 6, 22);
+    case 'matrix-reasoning':
+      // Raven-style progressive geometric matrices solved (out of 10): poor 2, elite 10
+      return scoreHigherIsBetter(rawValue, 2, 10);
+
+    // 6. Writing & Processing (5)
     case 'chimp-test':
-      // Highest count passed (starts at 4): poor 4, elite 14
-      return scoreHigherIsBetter(rawValue, 4, 14);
+      // Highest count passed (starts at 4): poor 3, elite 14
+      return scoreHigherIsBetter(rawValue, 3, 14);
     case 'typing-speed':
       // Net WPM in 30s: poor 15 WPM, elite 95 WPM
       return scoreHigherIsBetter(rawValue, 15, 95);
@@ -125,6 +151,9 @@ export function evaluateTestScore(testId: TestId, rawValue: number): EvaluatedSc
     case 'tower-of-london':
       // Executive planning efficiency across 5 puzzles (% of optimal moves): poor 40%, elite 100%
       return scoreHigherIsBetter(rawValue, 40, 100);
+    case 'backward-span':
+      // WAIS-IV Reverse Digit Span (max reversed digits recalled): poor 2, elite 9
+      return scoreHigherIsBetter(rawValue, 2, 9);
   }
 }
 
@@ -134,11 +163,15 @@ export function formatRawMetric(testId: TestId, rawValue: number, locale: Locale
   switch (testId) {
     case 'visual-reaction':
     case 'auditory-reaction':
+    case 'pvt-vigilance':
     case 'aim-trainer':
     case 'internal-rhythm':
+    case 'choice-reaction':
       return `${Math.round(num)} ms`;
     case 'fitts-shuttle':
       return `${num.toLocaleString(intlLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} bits/s`;
+    case 'change-detection':
+      return `K = ${num.toLocaleString(intlLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     case 'tracking':
     case 'n-back':
     case 'tower-of-london':

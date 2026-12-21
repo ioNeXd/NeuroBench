@@ -93,4 +93,26 @@ describe('Temporal Analytics Engine (Daily, Weekly, Monthly, Annual)', () => {
     expect(computeStreakDays(attempts, now)).toBe(3);
     expect(computeStreakDays([], now)).toBe(0);
   });
+
+  it('tracks all 30 perTest summaries, bestPillar, and lower-is-better bestRaw on new tests', () => {
+    const empty = computePeriodSummary([], 'weekly', 'all', 'en-US', now);
+    expect(empty.overallAverage).toBeNull();
+    expect(empty.bestPillar).toBeNull();
+    expect(Object.keys(empty.perTest)).toHaveLength(30);
+
+    const attempts: TestAttempt[] = [
+      makeAttempt('pvt-vigilance', 'reflex', 84, 240, 0, 'pointer', now),
+      makeAttempt('pvt-vigilance', 'reflex', 72, 310, 1, 'pointer', now),
+      makeAttempt('choice-reaction', 'motor', 80, 340, 0, 'pointer', now),
+      makeAttempt('choice-reaction', 'motor', 90, 295, 1, 'pointer', now),
+      makeAttempt('change-detection', 'memory', 65, 3.1, 0, 'pointer', now),
+      makeAttempt('change-detection', 'memory', 82, 4.1, 1, 'pointer', now),
+    ];
+
+    const summary = computePeriodSummary(attempts, 'weekly', 'all', 'en-US', now);
+    expect(summary.perTest['pvt-vigilance'].bestRaw).toBe(240);
+    expect(summary.perTest['choice-reaction'].bestRaw).toBe(295);
+    expect(summary.perTest['change-detection'].bestRaw).toBe(4.1);
+    expect(summary.bestPillar).toBe('motor');
+  });
 });

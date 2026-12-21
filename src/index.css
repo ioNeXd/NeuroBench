@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-mono-ui);
+}
+
 /* ==========================================================================
    NeuroBench Semantic Theme System (4 Calibrated Palettes — Zero !important)
    1. obsidian      — Anti-halation Dark Slate + Laser Cyan (ISO 9241-300)
@@ -121,12 +126,18 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    font-family: var(--font-ui);
     min-height: 100dvh;
     overflow-x: hidden;
   }
 
-  code, pre, .font-mono {
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+
+  code, pre, kbd {
     font-family: var(--font-mono-ui);
+    font-feature-settings: "zero" 1;
     letter-spacing: 0;
   }
 
@@ -163,6 +174,18 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-feature-settings: "zero" 1;
+}
+
+.nb-font-precision {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.nb-font-hyperlegible {
+  font-family: 'Atkinson Hyperlegible', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 .text-balance {

@@ -13,6 +13,7 @@ export default function SchulteTableTest({ onComplete, onLiveStat }: GameArenaPr
   const startRef = useRef<number>(performance.now());
   const mistakesRef = useRef(0);
   const finishedRef = useRef(false);
+  const wrongTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -20,8 +21,17 @@ export default function SchulteTableTest({ onComplete, onLiveStat }: GameArenaPr
       const sec = ((performance.now() - startRef.current) / 1000).toFixed(1);
       onLiveStat?.(dict.gameplay.findNextNumber, `#${nextNum} · ${sec}s`);
     }, 100);
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearInterval(interval);
+    };
   }, [dict.gameplay.findNextNumber, nextNum, onLiveStat]);
+
+  useEffect(() => {
+    return () => {
+      finishedRef.current = true;
+      if (wrongTimerRef.current) window.clearTimeout(wrongTimerRef.current);
+    };
+  }, []);
 
   const handleCell = (val: number) => {
     if (finishedRef.current) return;
@@ -45,15 +55,19 @@ export default function SchulteTableTest({ onComplete, onLiveStat }: GameArenaPr
       mistakesRef.current += 1;
       sensory.error();
       setWrongCell(val);
-      window.setTimeout(() => setWrongCell((cur) => (cur === val ? null : cur)), 200);
+      if (wrongTimerRef.current) window.clearTimeout(wrongTimerRef.current);
+      wrongTimerRef.current = window.setTimeout(
+        () => setWrongCell((cur) => (cur === val ? null : cur)),
+        200,
+      );
     }
   };
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 gap-4 select-none">
-      <div className="text-sm text-[#94A3B8]">
+      <div className="text-sm text-[var(--text-secondary)]">
         {dict.gameplay.findNextNumber}:{' '}
-        <span className="font-mono font-bold text-lg text-[#22D3EE] tabular-nums ml-1">
+        <span className="font-mono font-bold text-lg text-[var(--accent-primary)] tabular-nums ml-1">
           {nextNum}
         </span>
       </div>
@@ -73,10 +87,10 @@ export default function SchulteTableTest({ onComplete, onLiveStat }: GameArenaPr
               }}
               className={`rounded-xl border font-mono text-lg sm:text-xl font-bold tabular-nums transition-all duration-100 ${
                 isDone
-                  ? 'bg-[#06B6D4]/12 border-[#06B6D4]/30 text-[#06B6D4]/45'
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)]/30 text-[var(--accent-primary)]/45'
                   : isWrong
-                    ? 'bg-[#F43F5E]/30 border-[#F43F5E] text-[#F1F5F9] animate-nb-shake'
-                    : 'bg-[#111622] border-[#1E293B] text-[#F1F5F9] hover:border-[#334155] active:scale-95'
+                    ? 'bg-[#F43F5E]/25 border-[var(--state-error)] text-[var(--text-primary)] animate-nb-shake'
+                    : 'bg-[var(--surface-1)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)] active:scale-95'
               }`}
             >
               {val}

@@ -46,12 +46,18 @@ export function generateShareableCardDataUrl(
   ctx.fillStyle = '#E6EDF5';
   ctx.fill();
 
+  const uiFont =
+    account.fontMode === 'hyperlegible'
+      ? '"Atkinson Hyperlegible", "Plus Jakarta Sans", system-ui, sans-serif'
+      : '"Plus Jakarta Sans", system-ui, sans-serif';
+  const monoFont = '"JetBrains Mono", monospace';
+
   ctx.fillStyle = '#06B6D4';
-  ctx.font = '700 22px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = `700 22px ${uiFont}`;
   ctx.fillText('NEUROBENCH', 112, 86);
 
   ctx.fillStyle = '#94A3B8';
-  ctx.font = '500 18px "JetBrains Mono", monospace';
+  ctx.font = `500 18px ${monoFont}`;
   const dateStr = new Date().toLocaleDateString(dict.meta.htmlLang);
   ctx.fillText(
     `${account.displayName}  ·  ${dict.windows[summary.window]}  ·  ${dateStr}`,
@@ -61,28 +67,29 @@ export function generateShareableCardDataUrl(
 
   // Main KPI block (left)
   ctx.fillStyle = '#94A3B8';
-  ctx.font = '500 18px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = `500 18px ${uiFont}`;
   ctx.fillText(dict.hub.overallAverage, 68, 200);
 
   ctx.fillStyle = '#F1F5F9';
-  ctx.font = '700 112px "JetBrains Mono", monospace';
+  ctx.font = `700 112px ${monoFont}`;
   const avgText = summary.overallAverage !== null ? String(Math.round(summary.overallAverage)) : '--';
+  const avgTextWidth = ctx.measureText(avgText).width;
   ctx.fillText(avgText, 64, 314);
 
   ctx.fillStyle = '#64748B';
-  ctx.font = '600 30px "JetBrains Mono", monospace';
-  ctx.fillText('/ 100', 68 + ctx.measureText(avgText).width + 18, 314);
+  ctx.font = `600 30px ${monoFont}`;
+  ctx.fillText('/ 100', 64 + avgTextWidth + 16, 314);
 
   if (summary.deltaOverall !== null) {
     const sign = summary.deltaOverall >= 0 ? '+' : '';
     ctx.fillStyle = summary.deltaOverall >= 0 ? '#10B981' : '#F43F5E';
-    ctx.font = '600 20px "JetBrains Mono", monospace';
+    ctx.font = `600 20px ${monoFont}`;
     ctx.fillText(`${sign}${summary.deltaOverall} pts ${dict.hub.vsPrevious}`, 68, 360);
   }
 
   // Pillar list on bottom left
   let py = 420;
-  ctx.font = '500 16px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = `500 16px ${uiFont}`;
   for (let i = 0; i < PILLAR_ORDER.length; i++) {
     const pillar = PILLAR_ORDER[i];
     const col = i % 2;
@@ -94,9 +101,9 @@ export function generateShareableCardDataUrl(
     ctx.fillStyle = '#94A3B8';
     ctx.fillText(dict.pillars[pillar], x, y);
     ctx.fillStyle = val !== null ? '#F1F5F9' : '#475569';
-    ctx.font = '700 18px "JetBrains Mono", monospace';
+    ctx.font = `700 18px ${monoFont}`;
     ctx.fillText(val !== null ? `${val}` : '--', x, y + 22);
-    ctx.font = '500 16px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.font = `500 16px ${uiFont}`;
   }
 
   // Hexagonal Radar Chart (right side)
@@ -135,7 +142,7 @@ export function generateShareableCardDataUrl(
     const lx = cx + Math.cos(angle) * (radius + 32);
     const ly = cy + Math.sin(angle) * (radius + 26);
     ctx.fillStyle = '#CBD5E1';
-    ctx.font = '600 14px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.font = `600 14px ${uiFont}`;
     ctx.textAlign = 'center';
     ctx.fillText(dict.pillars[PILLAR_ORDER[i]].split(' ')[0], lx, ly + 5);
   }
@@ -161,7 +168,7 @@ export function generateShareableCardDataUrl(
 
   // Footer
   ctx.fillStyle = '#64748B';
-  ctx.font = '500 14px "JetBrains Mono", monospace';
+  ctx.font = `500 14px ${monoFont}`;
   ctx.fillText(
     `${dict.hub.sessionsInPeriod}: ${summary.totalAttempts}  ·  ${dict.hub.activeStreak}: ${summary.streakDays} ${dict.hub.days}`,
     68,

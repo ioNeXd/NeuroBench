@@ -24,6 +24,12 @@ export default function TrackingTest({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const styles = window.getComputedStyle(document.documentElement);
+    const gridColor = styles.getPropertyValue('--grid-line').trim() || 'rgba(148,163,184,0.22)';
+    const accentColor = styles.getPropertyValue('--accent-primary').trim() || '#06B6D4';
+    const successColor = styles.getPropertyValue('--state-success').trim() || '#10B981';
+    const trackBg = styles.getPropertyValue('--surface-2').trim() || '#1E293B';
+
     const targetRadius = deviceProfile === 'mobile' ? 36 : 30;
     let rafId = 0;
     let finished = false;
@@ -47,7 +53,7 @@ export default function TrackingTest({
     const loop = (now: number) => {
       if (finished) return;
       const elapsed = now - startMs;
-      const dt = Math.min(50, now - prevMs);
+      const dt = Math.min(50, Math.max(0, now - prevMs));
       prevMs = now;
 
       const rect = canvas.getBoundingClientRect();
@@ -75,11 +81,10 @@ export default function TrackingTest({
       }
       wasOnTarget = isOnTarget;
 
-      // Draw dark precision arena
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle reference grid
-      ctx.strokeStyle = '#141B29';
+      // Subtle reference grid matching active theme
+      ctx.strokeStyle = gridColor;
       ctx.lineWidth = 1;
       const step = 48;
       ctx.beginPath();
@@ -104,35 +109,35 @@ export default function TrackingTest({
       // Main target ring
       ctx.beginPath();
       ctx.arc(tx, ty, targetRadius, 0, Math.PI * 2);
-      ctx.fillStyle = isOnTarget ? 'rgba(16, 185, 129, 0.25)' : 'rgba(6, 182, 212, 0.18)';
+      ctx.fillStyle = isOnTarget ? 'rgba(16, 185, 129, 0.24)' : 'rgba(6, 182, 212, 0.18)';
       ctx.fill();
-      ctx.strokeStyle = isOnTarget ? '#10B981' : '#06B6D4';
+      ctx.strokeStyle = isOnTarget ? successColor : accentColor;
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
       // Center dot
       ctx.beginPath();
       ctx.arc(tx, ty, 5, 0, Math.PI * 2);
-      ctx.fillStyle = isOnTarget ? '#34D399' : '#22D3EE';
+      ctx.fillStyle = isOnTarget ? successColor : accentColor;
       ctx.fill();
 
       // Time progress bar at top of canvas
       const pctDone = Math.min(1, elapsed / DURATION_MS);
-      ctx.fillStyle = '#1E293B';
+      ctx.fillStyle = trackBg;
       ctx.fillRect(0, 0, w, 4);
-      ctx.fillStyle = '#06B6D4';
+      ctx.fillStyle = accentColor;
       ctx.fillRect(0, 0, w * (1 - pctDone), 4);
 
       if (now - lastHudUpdate > 160) {
         lastHudUpdate = now;
-        const pct = Math.round((onTargetMs / Math.max(1, elapsed)) * 100);
+        const pct = Math.min(100, Math.round((onTargetMs / Math.max(1, elapsed)) * 100));
         const remSec = Math.max(0, Math.ceil((DURATION_MS - elapsed) / 1000));
         onLiveStat?.(dict.arena.timeLeft, `${remSec}s · ${pct}%`);
       }
 
       if (elapsed >= DURATION_MS) {
         finished = true;
-        const finalPct = Math.round((onTargetMs / DURATION_MS) * 1000) / 10;
+        const finalPct = Math.min(100, Math.round((onTargetMs / DURATION_MS) * 1000) / 10);
         onComplete({
           rawValue: finalPct,
           secondaryMetrics: [
@@ -169,12 +174,20 @@ export default function TrackingTest({
         ref={canvasRef}
         onPointerMove={updatePointer}
         onPointerDown={updatePointer}
+        onPointerUp={(e) => {
+          if (e.pointerType === 'touch') {
+            pointerRef.current.active = false;
+          }
+        }}
+        onPointerCancel={() => {
+          pointerRef.current.active = false;
+        }}
         onPointerLeave={() => {
           pointerRef.current.active = false;
         }}
         className="flex-1 w-full h-full touch-none cursor-crosshair block"
       />
-      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-xs text-[#64748B] whitespace-nowrap">
+      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-xs text-[var(--text-muted)] whitespace-nowrap">
         {dict.gameplay.holdOrFollow}
       </div>
     </div>

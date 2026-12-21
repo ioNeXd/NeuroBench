@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { sensory } from '../../core/audio';
 import type { GameArenaProps } from '../../core/types';
 import { useBenchmarkStore } from '../../hooks/useBenchmarkStore';
@@ -31,6 +31,7 @@ export default function ChimpTest({ deviceProfile, onComplete, onLiveStat }: Gam
   const [board, setBoard] = useState<Map<number, number>>(() => createBoard(4, cols, rows));
   const [nextNum, setNextNum] = useState(1);
   const [masked, setMasked] = useState(false);
+  const finishedRef = useRef(false);
 
   const resetRound = useCallback(
     (nextCount: number) => {
@@ -46,13 +47,11 @@ export default function ChimpTest({ deviceProfile, onComplete, onLiveStat }: Gam
   }, [count, dict.arena.lives, dict.units.numbers, lives, onLiveStat]);
 
   const handleCell = (cell: ChimpCell) => {
-    if (cell.num < nextNum) return;
+    if (finishedRef.current || cell.num < nextNum) return;
 
     if (cell.num === nextNum) {
       sensory.hit(cell.num);
-      if (cell.num === 1 && count >= 5) {
-        setMasked(true);
-      } else if (cell.num === 1) {
+      if (cell.num === 1) {
         setMasked(true);
       }
 
@@ -69,10 +68,12 @@ export default function ChimpTest({ deviceProfile, onComplete, onLiveStat }: Gam
       const nextLives = lives - 1;
       setLives(nextLives);
       if (nextLives <= 0) {
+        finishedRef.current = true;
+        const highestPassed = count > 4 ? count - 1 : 0;
         onComplete({
-          rawValue: Math.max(4, count - 1),
+          rawValue: highestPassed,
           secondaryMetrics: [
-            { labelKey: 'highestLevel', value: `${Math.max(4, count - 1)} ${dict.units.numbers}` },
+            { labelKey: 'highestLevel', value: `${highestPassed} ${dict.units.numbers}` },
           ],
         });
       } else {
@@ -83,7 +84,7 @@ export default function ChimpTest({ deviceProfile, onComplete, onLiveStat }: Gam
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 gap-4 select-none">
-      <div className="text-xs sm:text-sm text-[#94A3B8]">{dict.gameplay.tapInOrder}</div>
+      <div className="text-xs sm:text-sm text-[var(--text-secondary)]">{dict.gameplay.tapInOrder}</div>
 
       <div
         className="grid gap-2 w-full max-w-[460px]"
@@ -98,14 +99,15 @@ export default function ChimpTest({ deviceProfile, onComplete, onLiveStat }: Gam
             <button
               key={`${count}-${idx}`}
               type="button"
+              aria-label={masked ? 'Hidden tile' : `Tile ${num}`}
               onPointerDown={(e) => {
                 e.preventDefault();
                 handleCell({ index: idx, num });
               }}
               className={`aspect-square rounded-xl border font-mono text-xl sm:text-2xl font-bold tabular-nums transition-all duration-100 active:scale-95 ${
                 masked
-                  ? 'bg-[#06B6D4] border-[#22D3EE] text-transparent'
-                  : 'bg-[#111622] border-[#334155] text-[#F1F5F9] hover:border-[#06B6D4]'
+                  ? 'bg-[var(--accent-primary)] border-[var(--accent-hover)] text-transparent'
+                  : 'bg-[var(--surface-1)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
               }`}
             >
               {num}

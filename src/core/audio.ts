@@ -71,6 +71,14 @@ class SensoryEngine {
     this.vibrate(10);
   }
 
+  public success(): void {
+    this.hit(4);
+  }
+
+  public tone(freq: number, durationSec = 0.08, peakGain = 0.09): void {
+    this.playTone(freq, durationSec, 'sine', peakGain);
+  }
+
   public sequenceNote(tileIndex: number): void {
     const freq = PENTATONIC_HZ[tileIndex % PENTATONIC_HZ.length];
     this.playTone(freq, 0.22, 'sine', 0.11);

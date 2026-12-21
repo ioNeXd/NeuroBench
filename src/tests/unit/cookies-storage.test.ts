@@ -71,15 +71,15 @@ describe('Cookie & Backup Storage Layer', () => {
     };
 
     const snap = buildPerformanceCookieSnapshot(account.accountId, vault, 82, 3);
-    expect(snap.individualCount).toBe(24);
+    expect(snap.individualCount).toBe(30);
     expect(snap.circuitCount).toBe(1);
     expect(snap.lastCircuitIndex).toBe(82);
-    expect(Object.keys(snap.bestByTest)).toHaveLength(24);
+    expect(Object.keys(snap.bestByTest)).toHaveLength(30);
     expect(encodeURIComponent(JSON.stringify(snap)).length).toBeLessThan(MAX_SAFE_COOKIE_BYTES);
     expect(writeSummaryCookie(snap)).toBe(true);
   });
 
-  it('round-trips JSON backups and rejects corrupted backup files', () => {
+  it('round-trips JSON backups, strips malformed entries, and rejects corrupted backup files', () => {
     const account = createDefaultAccount('Lucas', 'pt-BR');
     const vault: AccountVault = {
       version: 1,
@@ -101,8 +101,16 @@ describe('Cookie & Backup Storage Layer', () => {
       circuits: [],
     };
 
-    const json = JSON.stringify(buildBackupPayload(account, vault));
-    const restored = parseBackupPayload(json);
+    const payload = buildBackupPayload(account, vault);
+    // Inject one malformed attempt to ensure sanitization strips it cleanly
+    const dirtyJson = JSON.stringify({
+      ...payload,
+      vault: {
+        ...payload.vault,
+        attempts: [...payload.vault.attempts, { broken: true }],
+      },
+    });
+    const restored = parseBackupPayload(dirtyJson);
     expect(restored).not.toBeNull();
     expect(restored?.account.displayName).toBe('Lucas');
     expect(restored?.vault.attempts).toHaveLength(1);

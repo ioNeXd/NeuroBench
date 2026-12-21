@@ -24,7 +24,9 @@ NeuroBench is architected as a **100% static Single-Page Application (SPA)** pow
 │   │   ├── analytics.ts            # Daily / Weekly / Monthly / Annual aggregations
 │   │   ├── audio.ts                # Procedural Web Audio API synthesizer
 │   │   ├── cardGenerator.ts        # Offscreen HTML5 Canvas 1200×630 PNG export
-│   │   ├── scoring.ts              # 24 test normalization curves (raw metric -> 0..100)
+│   │   ├── generators.ts           # Deterministic trial/puzzle generators + ToL BFS solver
+│   │   ├── psychometrics.ts        # Median/MAD, IIV, SDT d'/c, IES, Cowan's K, OLS trend
+│   │   ├── scoring.ts              # 30 test normalization curves (raw metric -> 0..100)
 │   │   ├── storage.ts              # Hybrid Cookie + localStorage persistence vault
 │   │   ├── types.ts                # Canonical TypeScript contracts
 │   │   └── i18n/                   # Strictly typed locale dictionaries & parity helpers
@@ -32,9 +34,9 @@ NeuroBench is architected as a **100% static Single-Page Application (SPA)** pow
 │   │   ├── useBenchmarkStore.tsx   # Global store (sessions, account, theme, font, audio)
 │   │   └── useDeviceProfile.ts     # Mobile / Tablet / Desktop + pointer/touch detection
 │   ├── tests/
-│   │   ├── registry.ts             # Single source of truth for all 24 cognitive modules
-│   │   ├── games/                  # 24 lazy-loaded benchmark components
-│   │   └── unit/                   # Vitest unit & contract tests
+│   │   ├── registry.ts             # Single source of truth for all 30 cognitive modules
+│   │   ├── games/                  # 30 lazy-loaded benchmark components
+│   │   └── unit/                   # Vitest unit, math-proof & i18n parity tests
 │   └── views/                      # HubView, CircuitView, EvolutionView, AccountView
 ```
 
@@ -42,7 +44,7 @@ NeuroBench is architected as a **100% static Single-Page Application (SPA)** pow
 
 ## 2. Modular Benchmark Plugin System
 
-All 24 cognitive tests live in a single declarative registry (`src/tests/registry.ts`). Each entry is registered with `defineTest(...)`, which binds:
+All 30 cognitive tests live in a single declarative registry (`src/tests/registry.ts`). Each entry is registered with `defineTest(...)`, which binds:
 
 - `id`: Unique `TestId` union key.
 - `pillar`: One of the 6 pillars (`reflex`, `motor`, `memory`, `perception`, `logic`, `processing`).
@@ -94,4 +96,4 @@ Rather than scaling a single desktop layout down, `useDeviceProfile.ts` classifi
 - **Zero Runtime Image Bloat**: The NeuroBench emblem (`NeuroBenchLogo.tsx` / `public/favicon.svg`), Hexagonal Radar, and Evolution Chart are crisp inline/static SVGs weighing only a few kilobytes.
 - **Per-Game Code Splitting**: Only the active game's JS chunk is fetched when launching or hovering a benchmark card.
 - **Procedural Audio (`src/core/audio.ts`)**: Generates envelopes, harmonic confirmations, and auditory reaction bursts via `AudioContext` oscillators (`0 KB` of MP3/WAV assets).
-- **Automated Verification**: Vitest validates scoring monotonicity, analytics window calculations, storage serialization, registry balance (`6 × 4 = 24`), and 100% i18n key + placeholder parity across all locales.
+- **Automated Verification**: Vitest validates psychometric formulas (`psychometrics.ts`), scoring monotonicity across all 30 tests, mathematical generator proofs (polyomino chirality + Tower of London exact BFS shortest paths), analytics window calculations, storage serialization, registry balance (`6 × 5 = 30`), and 100% bidirectional i18n key + placeholder parity across all locales.

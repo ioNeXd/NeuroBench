@@ -23,6 +23,7 @@ export default function MathPatternsTest({ onComplete, onLiveStat }: GameArenaPr
   const streakRef = useRef(0);
   const bestStreakRef = useRef(0);
   const finishedRef = useRef(false);
+  const shakeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const startMs = performance.now();
@@ -32,6 +33,7 @@ export default function MathPatternsTest({ onComplete, onLiveStat }: GameArenaPr
       if (rem <= 0 && !finishedRef.current) {
         finishedRef.current = true;
         window.clearInterval(tick);
+        if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
         const total = hitsRef.current + missesRef.current;
         const accuracy = Math.round((hitsRef.current / Math.max(1, total)) * 100);
         const net = Math.max(0, hitsRef.current - missesRef.current);
@@ -47,6 +49,7 @@ export default function MathPatternsTest({ onComplete, onLiveStat }: GameArenaPr
     return () => {
       finishedRef.current = true;
       window.clearInterval(tick);
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
     };
   }, [onComplete]);
 
@@ -67,7 +70,8 @@ export default function MathPatternsTest({ onComplete, onLiveStat }: GameArenaPr
         streakRef.current = 0;
         sensory.error();
         setShake(true);
-        window.setTimeout(() => setShake(false), 180);
+        if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+        shakeTimerRef.current = window.setTimeout(() => setShake(false), 180);
       }
       setScore(Math.max(0, hitsRef.current - missesRef.current));
       const difficulty = 1 + Math.floor(hitsRef.current / 4);
@@ -91,10 +95,10 @@ export default function MathPatternsTest({ onComplete, onLiveStat }: GameArenaPr
 
   return (
     <div className="flex-1 flex flex-col items-center justify-between p-6 sm:p-8 select-none">
-      <div className="text-sm text-[#94A3B8]">{dict.gameplay.nextInSequence}</div>
+      <div className="text-sm text-[var(--text-secondary)]">{dict.gameplay.nextInSequence}</div>
 
       <div className={`my-auto text-center ${shake ? 'animate-nb-shake' : 'animate-nb-pop'}`} key={question.prompt + score}>
-        <div className="text-3xl sm:text-5xl font-mono font-bold text-[#F1F5F9] tabular-nums">
+        <div className="text-3xl sm:text-5xl font-mono font-bold text-[var(--text-primary)] tabular-nums">
           {question.prompt}
         </div>
       </div>
@@ -108,10 +112,10 @@ export default function MathPatternsTest({ onComplete, onLiveStat }: GameArenaPr
               e.preventDefault();
               choose(opt);
             }}
-            className="min-h-[56px] px-4 rounded-xl bg-[#111622] hover:bg-[#171E2E] border border-[#1E293B] flex items-center justify-between font-mono text-xl font-bold text-[#F1F5F9] tabular-nums active:scale-[0.98] transition-transform"
+            className="min-h-[56px] px-4 rounded-xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border border-[var(--border-subtle)] flex items-center justify-between font-mono text-xl font-bold text-[var(--text-primary)] tabular-nums active:scale-[0.98] transition-transform"
           >
             <span>{opt}</span>
-            <span className="hidden sm:inline text-xs font-normal text-[#64748B]">{idx + 1}</span>
+            <span className="hidden sm:inline text-xs font-normal text-[var(--text-muted)]">{idx + 1}</span>
           </button>
         ))}
       </div>

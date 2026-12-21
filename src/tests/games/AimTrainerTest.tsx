@@ -89,18 +89,17 @@ export default function AimTrainerTest({
   return (
     <div
       onPointerDown={handleMiss}
-      className="flex-1 w-full relative overflow-hidden select-none touch-none cursor-crosshair bg-[#0B0E17]"
+      className="flex-1 w-full relative overflow-hidden select-none touch-none cursor-crosshair bg-[var(--bg-subtle)]"
     >
-      {/* Subtle coordinate calibration crosshair lines */}
-      <div className="pointer-events-none absolute inset-0 opacity-20">
-        <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[#1E293B]" />
-        <div className="absolute top-1/2 left-0 right-0 h-px bg-[#1E293B]" />
+      <div className="pointer-events-none absolute inset-0 opacity-30">
+        <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[var(--border-strong)]" />
+        <div className="absolute top-1/2 left-0 right-0 h-px bg-[var(--border-strong)]" />
       </div>
 
       {ripple && (
         <div
           key={`rip-${ripple.id}`}
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#22D3EE] animate-nb-ripple"
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--accent-primary)] animate-nb-ripple"
           style={{
             left: `${ripple.xPct}%`,
             top: `${ripple.yPct}%`,
@@ -121,9 +120,9 @@ export default function AimTrainerTest({
           width: targetSize,
           height: targetSize,
         }}
-        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#06B6D4]/20 border-2 border-[#06B6D4] flex items-center justify-center animate-nb-pop active:scale-90 transition-transform"
+        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent-soft)] border-2 border-[var(--accent-primary)] flex items-center justify-center animate-nb-pop active:scale-90 transition-transform"
       >
-        <span className="w-4 h-4 rounded-full bg-[#22D3EE]" />
+        <span className="w-4 h-4 rounded-full bg-[var(--accent-primary)]" />
       </button>
     </div>
   );

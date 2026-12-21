@@ -23,6 +23,9 @@ export default function TypingSpeedTest({ onComplete, onLiveStat }: GameArenaPro
 
   useEffect(() => {
     inputRef.current?.focus();
+    return () => {
+      finishedRef.current = true;
+    };
   }, []);
 
   const finishTest = (finalTyped: string, elapsedSec: number) => {
@@ -101,25 +104,24 @@ export default function TypingSpeedTest({ onComplete, onLiveStat }: GameArenaPro
 
   return (
     <div className="flex-1 flex flex-col justify-between p-5 sm:p-8 gap-5">
-      <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8] tabular-nums">
+      <div className="flex items-center justify-between text-xs font-mono text-[var(--text-secondary)] tabular-nums">
         <span>{dict.arena.timeLeft}: {timeLeft}s</span>
         <span>{typed.length} / {promptText.length}</span>
       </div>
 
-      {/* Rendered character-by-character text viewport */}
       <div
         onClick={() => inputRef.current?.focus()}
-        className="p-5 rounded-xl bg-[#111622] border border-[#1E293B] font-mono text-base sm:text-lg leading-relaxed tracking-wide select-none cursor-text max-h-[240px] overflow-y-auto"
+        className="p-5 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] font-mono text-base sm:text-lg leading-relaxed tracking-wide select-none cursor-text max-h-[240px] overflow-y-auto"
       >
         {promptText.split('').map((ch, idx) => {
-          let cls = 'text-[#64748B]';
+          let cls = 'text-[var(--text-muted)]';
           if (idx < typed.length) {
             cls =
               typed[idx] === ch
-                ? 'text-[#F1F5F9]'
-                : 'text-[#F43F5E] bg-[#F43F5E]/20 rounded-[2px]';
+                ? 'text-[var(--text-primary)]'
+                : 'text-[var(--state-error)] bg-[#F43F5E]/20 rounded-[2px]';
           } else if (idx === typed.length) {
-            cls = 'text-[#22D3EE] underline decoration-[#06B6D4] decoration-2 underline-offset-4';
+            cls = 'text-[var(--accent-primary)] underline decoration-[var(--accent-primary)] decoration-2 underline-offset-4';
           }
           return (
             <span key={idx} className={cls}>
@@ -129,18 +131,18 @@ export default function TypingSpeedTest({ onComplete, onLiveStat }: GameArenaPro
         })}
       </div>
 
-      {/* Dedicated input disabled for autocorrect/autocapitalize so mobile typing is fair */}
       <textarea
         ref={inputRef}
         value={typed}
         onChange={(e) => handleChange(e.target.value)}
         placeholder={dict.gameplay.startTypingHere}
+        aria-label={dict.gameplay.startTypingHere}
         rows={3}
         autoCorrect="off"
         autoCapitalize="off"
         autoComplete="off"
         spellCheck={false}
-        className="w-full p-4 rounded-xl bg-[#07090E] border border-[#334155] focus:border-[#06B6D4] text-sm sm:text-base font-mono text-[#F1F5F9] placeholder:text-[#64748B] resize-none"
+        className="w-full p-4 rounded-xl bg-[var(--surface-1)] border border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-sm sm:text-base font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] resize-none"
       />
     </div>
   );

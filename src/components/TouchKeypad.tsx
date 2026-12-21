@@ -31,7 +31,7 @@ export function TouchKeypad({
             sensory.click();
             onDigit(d);
           }}
-          className="min-h-[52px] rounded-xl bg-[#171E2E] border border-[#1E293B] text-xl font-mono font-semibold text-[#F1F5F9] active:scale-95 active:bg-[#1E293B] transition-transform tabular-nums"
+          className="min-h-[52px] rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xl font-mono font-semibold text-[var(--text-primary)] active:scale-95 active:bg-[var(--surface-2)] transition-transform tabular-nums"
         >
           {d}
         </button>
@@ -46,9 +46,9 @@ export function TouchKeypad({
           sensory.click();
           onBackspace();
         }}
-        className="min-h-[52px] rounded-xl bg-[#111622] border border-[#1E293B] text-[#94A3B8] flex items-center justify-center active:scale-95 transition-transform"
+        className="min-h-[52px] rounded-xl bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--text-secondary)] flex items-center justify-center active:scale-95 transition-transform"
       >
-        <Delete className="w-5 h-5" />
+        <Delete className="w-5 h-5" aria-hidden="true" />
       </button>
       <button
         type="button"
@@ -59,7 +59,7 @@ export function TouchKeypad({
           sensory.click();
           onDigit('0');
         }}
-        className="min-h-[52px] rounded-xl bg-[#171E2E] border border-[#1E293B] text-xl font-mono font-semibold text-[#F1F5F9] active:scale-95 active:bg-[#1E293B] transition-transform tabular-nums"
+        className="min-h-[52px] rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xl font-mono font-semibold text-[var(--text-primary)] active:scale-95 active:bg-[var(--surface-2)] transition-transform tabular-nums"
       >
         0
       </button>
@@ -72,7 +72,7 @@ export function TouchKeypad({
           sensory.click();
           onSubmit();
         }}
-        className="min-h-[52px] rounded-xl bg-[#06B6D4] text-[#07090E] text-sm font-semibold active:scale-95 transition-transform whitespace-nowrap"
+        className="min-h-[52px] rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] text-sm font-semibold active:scale-95 transition-transform whitespace-nowrap"
       >
         {submitLabel}
       </button>

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { Activity, Compass, Flame, User } from 'lucide-react';
+import { Activity, BookOpen, Compass, Flame, User } from 'lucide-react';
 import { sensory } from '../core/audio';
 import type { DeviceProfile } from '../core/types';
 import { useBenchmarkStore } from '../hooks/useBenchmarkStore';
+import { TEST_REGISTRY } from '../tests/registry';
 import { NeuroBenchLogo } from './NeuroBenchLogo';
 
-export type NavTab = 'hub' | 'circuit' | 'evolution' | 'account';
+export type NavTab = 'hub' | 'circuit' | 'evolution' | 'methodology' | 'account';
 
 interface AppShellProps {
   activeTab: NavTab;
@@ -30,6 +31,7 @@ export function AppShell({
     { id: 'hub', label: dict.nav.hub, Icon: Compass },
     { id: 'circuit', label: dict.nav.circuit, Icon: Flame },
     { id: 'evolution', label: dict.nav.evolution, Icon: Activity },
+    { id: 'methodology', label: dict.nav.methodology, Icon: BookOpen },
     { id: 'account', label: dict.nav.account, Icon: User },
   ];
 
@@ -75,7 +77,7 @@ export function AppShell({
         {!inArena && (
           <nav
             aria-label="Mobile Navigation"
-            className="fixed bottom-0 left-0 right-0 z-40 h-15 bg-[var(--bg-subtle)]/96 backdrop-blur-md border-t border-[var(--border-subtle)] grid grid-cols-4 items-center"
+            className="fixed bottom-0 left-0 right-0 z-40 h-15 bg-[var(--bg-subtle)]/96 backdrop-blur-md border-t border-[var(--border-subtle)] grid grid-cols-5 items-center"
           >
             {navItems.map(({ id, label, Icon }) => {
               const isActive = activeTab === id;
@@ -181,7 +183,9 @@ export function AppShell({
           className={`${containerClass} mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--text-muted)]`}
         >
           <span>NeuroBench · {dict.inputProfiles[deviceProfile]}</span>
-          <span>24 Benchmarks · Cookie Local Account · PT-BR / EN-US</span>
+          <span>
+            {TEST_REGISTRY.length} Benchmarks · Cookie Local Account · PT-BR / EN-US
+          </span>
         </div>
       </footer>
     </div>

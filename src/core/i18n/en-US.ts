@@ -7,12 +7,13 @@ export const enUS: LocaleDictionary = {
     htmlLang: 'en-US',
     appTitle: 'NeuroBench — Cognitive Benchmark Lab',
     appDescription:
-      'Measure and track your daily, weekly, monthly, and annual cognitive evolution across 24 modular neuropsychological tests of reaction, motor control, memory, perception, logic, and processing.',
+      'Measure and track your daily, weekly, monthly, and annual cognitive evolution across 30 modular neuropsychological tests of reaction, motor control, memory, perception, logic, and processing.',
   },
   nav: {
     hub: 'Hub',
     circuit: 'Circuit',
     evolution: 'Evolution',
+    methodology: 'Scoring',
     account: 'Account',
     startCircuit: 'Start Circuit',
     backToHub: 'Back to Hub',
@@ -67,6 +68,7 @@ export const enUS: LocaleDictionary = {
     wpm: 'WPM',
     errorMs: 'ms err',
     bitsPerSec: 'bits/s',
+    cowanK: 'K',
   },
   metrics: {
     accuracy: 'Accuracy',
@@ -91,6 +93,10 @@ export const enUS: LocaleDictionary = {
     perseveration: 'Perseverative err',
     optimalSolves: 'Optimal solves',
     totalMoves: 'Total moves',
+    dPrime: "Sensitivity d'",
+    ies: 'IES (Efficiency)',
+    lapses: 'Lapses (>500ms)',
+    simonCost: 'Simon cost',
   },
   hub: {
     headline: 'Central Performance Hub',
@@ -156,9 +162,9 @@ export const enUS: LocaleDictionary = {
     standardTitle: 'Standard Circuit · 6 Pillars',
     standardDesc: 'One flagship challenge per cognitive pillar to measure your overall index in minutes.',
     standardMeta: '6 tests · ~4 minutes',
-    completeTitle: 'Full Circuit · 24 Challenges',
-    completeDesc: 'Exhaustive run across all 24 reflex, motor, memory, perception, logic, and processing modules.',
-    completeMeta: '24 tests · ~18 minutes',
+    completeTitle: 'Full Circuit · 30 Challenges',
+    completeDesc: 'Exhaustive run across all 30 reflex, motor, memory, perception, logic, and processing modules.',
+    completeMeta: '30 tests · ~22 minutes',
     startStandard: 'Start Standard Circuit',
     startComplete: 'Start Full Circuit',
     stepProgress: 'Stage {current} of {total}',
@@ -179,7 +185,7 @@ export const enUS: LocaleDictionary = {
     title: 'Evolution & History',
     subtitle: 'Inspect daily, weekly, monthly, and annual averages along with every logged attempt on your account.',
     selectTest: 'Filter by test',
-    allTestsOverview: 'All 24 benchmarks',
+    allTestsOverview: 'All 30 benchmarks',
     recentHistory: 'Recorded Sessions',
     noAttemptsInWindow: 'No attempts found for the selected filters.',
     dateCol: 'Date',
@@ -238,6 +244,57 @@ export const enUS: LocaleDictionary = {
     amberDesc: 'Low blue-light dark + amber',
     'high-contrast': 'High Contrast AAA',
     'high-contrastDesc': 'WCAG 2.2 AAA (7:1+ contrast)',
+  },
+  methodology: {
+    headerKicker: 'tests · 6 pillars · 100% client-side',
+    title: 'How Scoring Works',
+    subtitle:
+      'A concise breakdown of the formulas NeuroBench uses to turn raw times, accuracy, and spans into a 0–100 index, estimated percentiles, and psychometric metrics.',
+    normTitle: 'Normalized Index (0–100) & Percentile',
+    normBody:
+      'Each benchmark produces its own raw unit (ms, WPM, bits/s, digits, or Cowan K). To compare pillars cleanly on the radar and overall average, every raw value maps onto a calibrated 0–100 scale anchored between a baseline (10 pts) and an elite target (98 pts).',
+    normFormulaLabel: 'Calibrated linear scale (higher = better)',
+    normInverseNote:
+      'For speed and error tests where lower is better (reaction ms, Schulte seconds), the numerator flips: (base − x) / (base − elite).',
+    percentileFormulaLabel: 'Smooth logistic percentile curve',
+    percentileNote:
+      'Maps the 0–100 index onto an estimated 1–99 percentile band centered at 52 points, shown as "Top X%".',
+    tiersTableTitle: 'Classification Tiers',
+    colTier: 'Tier',
+    colIndex: 'Index',
+    colTop: 'Estimate',
+    aggTitle: 'Pillar Averages, Trends & Input Filters',
+    aggPillarsTitle: '6 Pillars × 5 Tests',
+    aggPillarsDesc:
+      'Each pillar averages the normalized scores recorded across its tests within the active time window. Your overall Cognitive Average is the mean across all active pillars.',
+    aggDeltaTitle: 'Time Windows & Delta',
+    aggDeltaDesc:
+      'Daily, Weekly (7d), Monthly (30d), and Annual (12m) windows compare your current average directly against the immediately preceding window to track real gains.',
+    aggInputTitle: 'Pointer vs. Touch Separation',
+    aggInputDesc:
+      'Every attempt records whether it was played with Mouse/Keyboard or Touch so you can filter them independently and avoid hardware latency bias.',
+    algosTitle: 'Psychometric Algorithms',
+    algoMedianTitle: 'Median, MAD & Consistency (IIV)',
+    algoMedianDesc:
+      'Reaction and PVT tests score your Median rather than a raw mean so a single distraction (>500 ms lapse) cannot ruin your run. Consistency measures round-to-round stability using scaled Median Absolute Deviation.',
+    algoSdtTitle: "Signal Detection Theory (d')",
+    algoSdtDesc:
+      'Used in Go/No-Go, Verbal Memory, N-Back, and Change Detection. Separates true discrimination from guessing by comparing Hit Rate (H) against False Alarm Rate (FA) with log-linear correction.',
+    algoIesTitle: 'Inverse Efficiency Score (IES)',
+    algoIesDesc:
+      'Applied in Stroop, Simon, and 4-Choice Reaction. Divides reaction time by accuracy to penalize rushed guesses — lower IES means faster and cleaner decisions.',
+    algoCowanTitle: "Visual Capacity (Cowan's K)",
+    algoCowanDesc:
+      'In Change Detection, estimates how many visual items (K) you hold in working memory simultaneously based on array set size (N) and hit-minus-false-alarm rate.',
+    algoFittsTitle: "Motor Throughput (Fitts's Law)",
+    algoFittsDesc:
+      'In Fitts Shuttle, relates target distance (D) and bar width (W) to movement time, expressing fine motor speed-accuracy bandwidth in bits per second.',
+    algoConflictTitle: 'Conflict Cost & Optimal Moves (BFS)',
+    algoConflictDesc:
+      'Flanker and Simon measure the extra milliseconds required on conflicting trials. Tower of London scores efficiency against the exact shortest path computed via Breadth-First Search (BFS).',
+    noteTitle: 'Calibration & Privacy Note',
+    noteBody:
+      'All math runs locally in your browser with zero external servers. Reference curves and percentiles are calibrated for personal self-tracking and longitudinal comparison — they are not a clinical medical diagnosis.',
   },
   tests: {
     'visual-reaction': {
@@ -384,6 +441,42 @@ export const enUS: LocaleDictionary = {
       instructions: 'Move beads one at a time across 3 pegs (capacities 3, 2, and 1) to match the target configuration in the fewest moves.',
       controls: 'Click pegs or press keys 1, 2, 3',
     },
+    'pvt-vigilance': {
+      name: 'Psychomotor Vigilance (PVT)',
+      shortDesc: 'Sustained attention and lapse detection with a live LED stopwatch.',
+      instructions: 'Watch the dark counter frame. Whenever the millisecond stopwatch starts at unpredictable intervals, stop it immediately across 8 trials.',
+      controls: 'Click, screen tap, or Spacebar',
+    },
+    'choice-reaction': {
+      name: '4-Choice Reaction (Hick)',
+      shortDesc: 'Rapid choice-motor speed across 4 calibrated stimulus pads (16 trials).',
+      instructions: 'Press the matching pad the instant it illuminates. Measures 2-bit decision speed and speed-accuracy efficiency.',
+      controls: 'Tap pads or press D, F, J, K / 1–4',
+    },
+    'change-detection': {
+      name: 'Change Detection (Cowan K)',
+      shortDesc: 'Visual working memory capacity across briefly flashed color arrays.',
+      instructions: 'Memorize the flashed colored squares. After the brief blank delay, judge whether the probe array is the SAME or if one square CHANGED color.',
+      controls: 'Same / Changed buttons or A / D keys',
+    },
+    'simon-task': {
+      name: 'Simon Spatial Conflict',
+      shortDesc: 'Spatial compatibility inhibition in 30s (Circle vs Diamond).',
+      instructions: 'Press LEFT for the cyan circle and RIGHT for the amber diamond while ignoring which side of the screen the shape appears on.',
+      controls: 'Left/Right buttons or A / D / Arrow keys',
+    },
+    'matrix-reasoning': {
+      name: 'Progressive Matrices (Raven)',
+      shortDesc: 'Non-verbal fluid deduction across 10 geometric 3×3 matrices.',
+      instructions: 'Deduce the shape, count, rotation, and fill rules in each 3×3 matrix and select the tile that completes the "?" cell.',
+      controls: 'Click option tiles or press keys 1, 2, 3, 4',
+    },
+    'backward-span': {
+      name: 'Backward Digit Span',
+      shortDesc: 'Active working-memory manipulation: enter flashed digits in reverse.',
+      instructions: 'Watch each digit flash sequentially, then enter the entire sequence in REVERSE order. WAIS-IV two-chance span rule.',
+      controls: 'Number keys or built-in touch keypad',
+    },
   },
   gameplay: {
     waitForGreen: 'Wait for green...',
@@ -436,6 +529,19 @@ export const enUS: LocaleDictionary = {
     tolOptimalMoves: 'Optimal',
     tolMovesUsed: 'Moves',
     tolControlsHint: 'Select a peg to pick up its top bead, then select a destination peg (or keys 1–3).',
+    pvtWaitCounter: 'Stay vigilant — wait for the stopwatch to trigger...',
+    pvtStopCounter: 'STOP THE COUNTER!',
+    choicePrompt: 'Press the illuminated pad as quickly as possible',
+    changeStudy: 'Memorize the array',
+    changeRetention: 'Hold in mind...',
+    changeProbe: 'Did any square change color?',
+    changeSame: 'Same',
+    changeDifferent: 'Changed',
+    simonRuleLeft: 'Cyan Circle = Left',
+    simonRuleRight: 'Amber Diamond = Right',
+    matrixPrompt: 'Which tile completes the 3×3 matrix?',
+    backwardWatch: 'Watch the digits...',
+    backwardTypeReverse: 'Enter in REVERSE order',
   },
   stroopColors: {
     cyan: 'Cyan',

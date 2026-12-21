@@ -6,6 +6,7 @@ import {
   type StroopColorKey,
   type StroopTrial,
 } from '../../core/generators';
+import { computeInverseEfficiencyScore, computeRobustRtStats } from '../../core/psychometrics';
 import type { GameArenaProps } from '../../core/types';
 import { useBenchmarkStore } from '../../hooks/useBenchmarkStore';
 
@@ -23,6 +24,7 @@ export default function StroopTest({ onComplete, onLiveStat }: GameArenaProps) {
   const trialStartRef = useRef(performance.now());
   const decisionsRef = useRef<number[]>([]);
   const finishedRef = useRef(false);
+  const shakeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const startMs = performance.now();
@@ -32,20 +34,19 @@ export default function StroopTest({ onComplete, onLiveStat }: GameArenaProps) {
       if (rem <= 0 && !finishedRef.current) {
         finishedRef.current = true;
         window.clearInterval(tick);
+        if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
         const total = hitsRef.current + missesRef.current;
-        const accuracy = Math.round((hitsRef.current / Math.max(1, total)) * 100);
-        const avgMs =
-          decisionsRef.current.length > 0
-            ? Math.round(
-                decisionsRef.current.reduce((s, n) => s + n, 0) / decisionsRef.current.length,
-              )
-            : 0;
+        const accRatio = total > 0 ? hitsRef.current / total : 0;
+        const accuracy = Math.round(accRatio * 100);
+        const rtStats = computeRobustRtStats(decisionsRef.current);
+        const ies = rtStats.medianMs > 0 ? computeInverseEfficiencyScore(rtStats.medianMs, accRatio) : 0;
         const net = Math.max(0, hitsRef.current - missesRef.current);
         onComplete({
           rawValue: net,
           secondaryMetrics: [
             { labelKey: 'accuracy', value: `${accuracy}%` },
-            { labelKey: 'avgDecision', value: avgMs > 0 ? `${avgMs} ms` : '--' },
+            { labelKey: 'avgDecision', value: rtStats.medianMs > 0 ? `${rtStats.medianMs} ms` : '--' },
+            { labelKey: 'ies', value: ies > 0 ? `${ies} ms` : '--' },
           ],
         });
       }
@@ -53,6 +54,7 @@ export default function StroopTest({ onComplete, onLiveStat }: GameArenaProps) {
     return () => {
       finishedRef.current = true;
       window.clearInterval(tick);
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
     };
   }, [onComplete]);
 
@@ -74,7 +76,8 @@ export default function StroopTest({ onComplete, onLiveStat }: GameArenaProps) {
         missesRef.current += 1;
         sensory.error();
         setShake(true);
-        window.setTimeout(() => setShake(false), 180);
+        if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+        shakeTimerRef.current = window.setTimeout(() => setShake(false), 180);
       }
       setScore(Math.max(0, hitsRef.current - missesRef.current));
       setTrial(generateStroopTrial());
@@ -99,7 +102,7 @@ export default function StroopTest({ onComplete, onLiveStat }: GameArenaProps) {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-between p-6 sm:p-8 select-none">
-      <div className="text-sm text-[#94A3B8]">{dict.gameplay.chooseInkColor}</div>
+      <div className="text-sm text-[var(--text-secondary)]">{dict.gameplay.chooseInkColor}</div>
 
       <div className={`my-auto text-center ${shake ? 'animate-nb-shake' : ''}`}>
         <div
@@ -119,7 +122,7 @@ export default function StroopTest({ onComplete, onLiveStat }: GameArenaProps) {
               e.preventDefault();
               pickColor(c.key);
             }}
-            className="min-h-[54px] px-4 rounded-xl bg-[#111622] hover:bg-[#171E2E] border border-[#1E293B] flex items-center justify-between text-base font-semibold text-[#F1F5F9] active:scale-[0.98] transition-transform"
+            className="min-h-[54px] px-4 rounded-xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] border border-[var(--border-subtle)] flex items-center justify-between text-base font-semibold text-[var(--text-primary)] active:scale-[0.98] transition-transform"
           >
             <span className="flex items-center gap-2.5">
               <span
@@ -128,7 +131,7 @@ export default function StroopTest({ onComplete, onLiveStat }: GameArenaProps) {
               />
               <span>{dict.stroopColors[c.key]}</span>
             </span>
-            <span className="hidden sm:inline font-mono text-xs text-[#64748B]">
+            <span className="hidden sm:inline font-mono text-xs text-[var(--text-muted)]">
               {c.shortcut}
             </span>
           </button>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sensory } from '../../core/audio';
 import { generateNBackSequence, type NBackSequenceItem } from '../../core/generators';
+import { computeSignalDetection } from '../../core/psychometrics';
 import type { GameArenaProps } from '../../core/types';
 import { useBenchmarkStore } from '../../hooks/useBenchmarkStore';
 
@@ -31,7 +32,6 @@ export default function NBackTest({ onComplete, onLiveStat }: GameArenaProps) {
     const runStep = (idx: number) => {
       if (finishedRef.current) return;
 
-      // Evaluate missed target from previous step
       if (idx > N_VALUE && !respondedRef.current && sequence[idx - 1]?.isTarget) {
         missesRef.current += 1;
       }
@@ -40,18 +40,25 @@ export default function NBackTest({ onComplete, onLiveStat }: GameArenaProps) {
         finishedRef.current = true;
         const totalTargets = sequence.filter((s) => s.isTarget).length;
         const totalEvaluated = TOTAL_STEPS - N_VALUE;
-        const correctNonTargets =
-          totalEvaluated - totalTargets - falseAlarmsRef.current;
+        const totalNonTargets = totalEvaluated - totalTargets;
+        const correctNonTargets = Math.max(0, totalNonTargets - falseAlarmsRef.current);
         const accuracy = Math.max(
           0,
           Math.min(
             100,
-            Math.round(((hitsRef.current + Math.max(0, correctNonTargets)) / totalEvaluated) * 100),
+            Math.round(((hitsRef.current + correctNonTargets) / totalEvaluated) * 100),
           ),
+        );
+        const sdt = computeSignalDetection(
+          hitsRef.current,
+          Math.max(0, totalTargets - hitsRef.current),
+          falseAlarmsRef.current,
+          correctNonTargets,
         );
         onComplete({
           rawValue: accuracy,
           secondaryMetrics: [
+            { labelKey: 'dPrime', value: sdt.dPrime.toFixed(2) },
             { labelKey: 'hits', value: `${hitsRef.current}/${totalTargets}` },
             { labelKey: 'falseAlarms', value: String(falseAlarmsRef.current) },
           ],
@@ -123,7 +130,7 @@ export default function NBackTest({ onComplete, onLiveStat }: GameArenaProps) {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-between p-5 sm:p-8 select-none">
-      <div className="text-sm text-[#94A3B8]">
+      <div className="text-sm text-[var(--text-secondary)]">
         {isWarmup ? dict.gameplay.nBackWarmup : dict.gameplay.nBackRule}
       </div>
 
@@ -135,8 +142,8 @@ export default function NBackTest({ onComplete, onLiveStat }: GameArenaProps) {
               key={idx}
               className={`rounded-xl border transition-all duration-100 ${
                 isLit
-                  ? 'bg-[#06B6D4] border-[#22D3EE] scale-[0.97]'
-                  : 'bg-[#111622] border-[#1E293B]'
+                  ? 'bg-[var(--accent-primary)] border-[var(--accent-hover)] scale-[0.97]'
+                  : 'bg-[var(--surface-1)] border-[var(--border-subtle)]'
               }`}
             />
           );
@@ -155,10 +162,10 @@ export default function NBackTest({ onComplete, onLiveStat }: GameArenaProps) {
             statusFeedback === 'hit'
               ? 'bg-[#10B981] text-[#07090E]'
               : statusFeedback === 'wrong'
-                ? 'bg-[#F43F5E] text-[#07090E]'
+                ? 'bg-[#F43F5E] text-white'
                 : isWarmup
-                  ? 'bg-[#171E2E] text-[#64748B] border border-[#1E293B]'
-                  : 'bg-[#06B6D4] hover:bg-[#22D3EE] text-[#07090E]'
+                  ? 'bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
+                  : 'bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)]'
           }`}
         >
           {dict.gameplay.nBackMatch}

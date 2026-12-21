@@ -21,6 +21,7 @@ const TOTAL_MOVEMENTS = BLOCKS.length * REPS_PER_BLOCK;
 export default function FittsShuttleTest({ deviceProfile, onComplete, onLiveStat }: GameArenaProps) {
   const { dict } = useBenchmarkStore();
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
 
   const [step, setStep] = useState(0); // 0 = initial anchor tap, 1..16 = timed reciprocal movements
   const [missFlash, setMissFlash] = useState(false);
@@ -38,8 +39,21 @@ export default function FittsShuttleTest({ deviceProfile, onComplete, onLiveStat
   });
 
   useEffect(() => {
+    return () => {
+      metricsRef.current.finished = true;
+      if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     onLiveStat?.(dict.arena.round, `${Math.min(step, TOTAL_MOVEMENTS)} / ${TOTAL_MOVEMENTS}`);
   }, [dict.arena.round, onLiveStat, step]);
+
+  const triggerMissFlash = useCallback(() => {
+    setMissFlash(true);
+    if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = window.setTimeout(() => setMissFlash(false), 160);
+  }, []);
 
   const handleTargetHit = useCallback(
     (side: 'left' | 'right') => {
@@ -47,10 +61,9 @@ export default function FittsShuttleTest({ deviceProfile, onComplete, onLiveStat
       if (m.finished) return;
 
       if (side !== activeSide) {
-        m.misses += 1;
+        if (step > 0) m.misses += 1;
         sensory.error();
-        setMissFlash(true);
-        window.setTimeout(() => setMissFlash(false), 160);
+        triggerMissFlash();
         return;
       }
 
@@ -74,7 +87,6 @@ export default function FittsShuttleTest({ deviceProfile, onComplete, onLiveStat
         m.finished = true;
         const avgId = m.idValues.reduce((a, b) => a + b, 0) / Math.max(1, m.idValues.length);
         const avgMt = m.mtSeconds.reduce((a, b) => a + b, 0) / Math.max(1, m.mtSeconds.length);
-        // Penalize misses gently via effective throughput adjustment
         const accuracyRatio = TOTAL_MOVEMENTS / (TOTAL_MOVEMENTS + m.misses);
         const rawThroughput = (avgId / Math.max(0.05, avgMt)) * accuracyRatio;
         const throughput = Math.round(rawThroughput * 100) / 100;
@@ -92,15 +104,15 @@ export default function FittsShuttleTest({ deviceProfile, onComplete, onLiveStat
         setStep((prev) => prev + 1);
       }
     },
-    [activeSide, block.distanceRatio, block.widthPx, deviceProfile, onComplete, step],
+    [activeSide, block.distanceRatio, block.widthPx, deviceProfile, onComplete, step, triggerMissFlash],
   );
 
   const handleStageMiss = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
+    if (metricsRef.current.finished || step === 0) return;
     metricsRef.current.misses += 1;
     sensory.error();
-    setMissFlash(true);
-    window.setTimeout(() => setMissFlash(false), 160);
+    triggerMissFlash();
   };
 
   const widthPx = deviceProfile === 'mobile' ? Math.max(44, block.widthPx) : block.widthPx;
@@ -108,7 +120,7 @@ export default function FittsShuttleTest({ deviceProfile, onComplete, onLiveStat
 
   return (
     <div className="flex-1 flex flex-col p-4 sm:p-6 select-none">
-      <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8] mb-3">
+      <div className="flex items-center justify-between text-xs font-mono text-[var(--text-secondary)] mb-3">
         <span>{step === 0 ? dict.gameplay.fittsStartHint : dict.gameplay.fittsAlternateHint}</span>
         <span className="tabular-nums">
           W={widthPx}px · {Math.min(step, TOTAL_MOVEMENTS)}/{TOTAL_MOVEMENTS}
@@ -119,17 +131,15 @@ export default function FittsShuttleTest({ deviceProfile, onComplete, onLiveStat
       <div
         ref={stageRef}
         onPointerDown={handleStageMiss}
-        className={`flex-1 min-h-[340px] relative rounded-xl bg-[#0C101A] border overflow-hidden nb-hairline-grid cursor-crosshair transition-colors ${
-          missFlash ? 'border-[#F43F5E]/75' : 'border-[#1D273B]'
+        className={`flex-1 min-h-[340px] relative rounded-xl bg-[var(--surface-1)] border overflow-hidden nb-hairline-grid cursor-crosshair transition-colors ${
+          missFlash ? 'border-[var(--state-error)]' : 'border-[var(--border-subtle)]'
         }`}
       >
-        {/* Center calibration axis line */}
         <div
           aria-hidden="true"
-          className="absolute top-6 bottom-6 left-1/2 -translate-x-1/2 w-px bg-[#1D273B]"
+          className="absolute top-6 bottom-6 left-1/2 -translate-x-1/2 w-px bg-[var(--border-subtle)]"
         />
 
-        {/* Left Target Bar */}
         <button
           type="button"
           aria-label="Left target"
@@ -145,14 +155,13 @@ export default function FittsShuttleTest({ deviceProfile, onComplete, onLiveStat
           }}
           className={`absolute top-8 bottom-8 rounded-lg border transition-colors flex flex-col items-center justify-center ${
             activeSide === 'left'
-              ? 'bg-[#06B6D4]/22 border-[#22D3EE] text-[#E6EDF5]'
-              : 'bg-[#0F141F]/70 border-[#1D273B] text-[#475569]'
+              ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
+              : 'bg-[var(--surface-2)] border-[var(--border-subtle)] text-[var(--text-muted)]'
           }`}
         >
-          <span className="w-1.5 h-10 rounded-full bg-current opacity-80" />
+          <span className="w-1.5 h-10 rounded-full bg-current opacity-85" />
         </button>
 
-        {/* Right Target Bar */}
         <button
           type="button"
           aria-label="Right target"
@@ -168,11 +177,11 @@ export default function FittsShuttleTest({ deviceProfile, onComplete, onLiveStat
           }}
           className={`absolute top-8 bottom-8 rounded-lg border transition-colors flex flex-col items-center justify-center ${
             activeSide === 'right'
-              ? 'bg-[#06B6D4]/22 border-[#22D3EE] text-[#E6EDF5]'
-              : 'bg-[#0F141F]/70 border-[#1D273B] text-[#475569]'
+              ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
+              : 'bg-[var(--surface-2)] border-[var(--border-subtle)] text-[var(--text-muted)]'
           }`}
         >
-          <span className="w-1.5 h-10 rounded-full bg-current opacity-80" />
+          <span className="w-1.5 h-10 rounded-full bg-current opacity-85" />
         </button>
       </div>
     </div>

@@ -217,6 +217,8 @@ export function AccountView() {
           >
             {fontModes.map((fm) => {
               const active = fontMode === fm.id;
+              const fontClass =
+                fm.id === 'hyperlegible' ? 'nb-font-hyperlegible' : 'nb-font-precision';
               return (
                 <button
                   key={fm.id}
@@ -227,16 +229,21 @@ export function AccountView() {
                     sensory.click();
                     setFontMode(fm.id);
                   }}
-                  className={`p-3.5 rounded-lg border text-left transition-colors ${
+                  className={`p-3.5 rounded-lg border text-left transition-colors ${fontClass} ${
                     active
                       ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--text-primary)]'
                       : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  <div className="text-xs font-semibold text-[var(--text-primary)]">
-                    {fm.title}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[var(--text-primary)]">
+                      {fm.title}
+                    </span>
+                    <span className="text-xs font-mono text-[var(--text-muted)] tabular-nums">
+                      Il1 / O0 · 214ms
+                    </span>
                   </div>
-                  <div className="text-[11px] text-[var(--text-secondary)] mt-0.5 leading-snug">
+                  <div className="text-[11px] text-[var(--text-secondary)] mt-1 leading-snug">
                     {fm.desc}
                   </div>
                 </button>

@@ -9,6 +9,7 @@ import { AccountView } from './views/AccountView';
 import { CircuitView } from './views/CircuitView';
 import { EvolutionView } from './views/EvolutionView';
 import { HubView } from './views/HubView';
+import { MethodologyView } from './views/MethodologyView';
 
 interface RouteState {
   tab: NavTab;
@@ -24,7 +25,13 @@ function parseHashRoute(): RouteState {
       return { tab: 'hub', testId: id };
     }
   }
-  if (raw === 'circuit' || raw === 'evolution' || raw === 'account' || raw === 'hub') {
+  if (
+    raw === 'circuit' ||
+    raw === 'evolution' ||
+    raw === 'methodology' ||
+    raw === 'account' ||
+    raw === 'hub'
+  ) {
     return { tab: raw, testId: null };
   }
   return { tab: 'hub', testId: null };
@@ -86,6 +93,8 @@ function NeuroBenchApp() {
         />
       ) : route.tab === 'evolution' ? (
         <EvolutionView />
+      ) : route.tab === 'methodology' ? (
+        <MethodologyView />
       ) : (
         <AccountView />
       )}
